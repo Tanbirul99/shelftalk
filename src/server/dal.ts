@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -57,6 +58,17 @@ export async function requireStore() {
 }
 
 /**
+ * For page sections that read store data from the database (uncached).
+ * `io()` tells Next.js that request-time I/O follows, so these reads (and the DB driver's
+ * own crypto during connection) stay out of prerendering. Call inside a <Suspense> boundary.
+ */
+export async function requireStoreForData() {
+  const context = await requireStore();
+  await io();
+  return context;
+}
+
+/**
  * Uncached session check for Server Actions and Route Handlers: always verifies the
  * session against the database before a mutation. Redirects to /login if signed out.
  */
@@ -67,4 +79,14 @@ export async function requireUserForAction(): Promise<CurrentUser> {
   }
   const { id, name, email } = session.user;
   return { id, name, email };
+}
+
+/** Uncached user + store check for Server Actions that change store data. */
+export async function requireStoreForAction() {
+  const user = await requireUserForAction();
+  const store = await findStoreByOwner(user.id);
+  if (!store) {
+    redirect("/onboarding");
+  }
+  return { user, store };
 }

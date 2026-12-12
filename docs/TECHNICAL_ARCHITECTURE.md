@@ -146,7 +146,7 @@ flowchart TD
 | Service | Rules |
 |---|---|
 | **money** | Integer paisa; format `৳1,450` |
-| **pricing** | Check every active offer that matches (percent, bulk tier, bundle); compute the line price under each; **pick the lowest**; record why the others didn't apply; output calculation lines + conditions |
+| **pricing** | Check every active offer that matches (percent, bulk tier, bundle); compute the line price under each; **pick the lowest**; record why the others didn't apply; output calculation lines + conditions. Rules (implemented in `src/core/pricing`, ~99% covered): no stacking: each line gets its single best PERCENT/BULK_TIER offer; bulk tiers count quantity across **all** lines the offer covers; a bundle replaces item offers on the units it uses, and the engine compares "no bundle" with each complete bundle and keeps the lowest total; percentages are basis points, rounded half-up per line; ties go to the offer listed first; validity is checked in Asia/Dhaka time with an inclusive end day. Example S2: 3 × ৳520 honey with 10% off 3+ = ৳1,404 |
 | **delivery** | District (en/bn names + spelling variants, e.g. Chittagong/Chattogram/চট্টগ্রাম) → zone → charge, days, COD, free threshold |
 | **stock** | in stock / low stock / out of stock / not tracked |
 | **matching** | Normalise → aliases → BM25 + trigram similarity; ≥ 0.75 match, 0.45–0.75 ask, < 0.45 not found |

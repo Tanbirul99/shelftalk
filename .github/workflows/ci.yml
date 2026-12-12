@@ -57,11 +57,14 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests
-        run: npm test
-
       - name: Apply database migrations
         run: npx prisma migrate deploy
+
+      - name: Seed demo stores (twice, to prove it is re-runnable)
+        run: npm run db:seed && npm run db:seed
+
+      - name: Unit + integration tests (with coverage gate)
+        run: npm run test:coverage
 
       - name: Build
         run: npm run build

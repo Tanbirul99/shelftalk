@@ -1,26 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { PageSkeleton } from "@/components/dashboard/page-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireStore } from "@/server/dal";
+import { requireStoreForData } from "@/server/dal";
+import { countStoreContent } from "@/server/repositories/products";
 
 export const metadata: Metadata = { title: "Overview" };
 
-const SETUP_STEPS = [
-  { title: "Add your products", href: "/app/products", phase: 2 },
-  { title: "Set delivery zones", href: "/app/delivery", phase: 2 },
-  { title: "Add FAQs and policies", href: "/app/knowledge", phase: 2 },
+type Counts = Awaited<ReturnType<typeof countStoreContent>>;
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const SETUP_STEPS: {
+  title: string;
+  href: string;
+  phase: number;
+  done?: (c: Counts) => string | null;
+}[] = [
+  {
+    title: "Add your products",
+    href: "/app/products",
+    phase: 2,
+    done: (c) => (c.products ? plural(c.products, "product") : null),
+  },
+  {
+    title: "Set delivery zones",
+    href: "/app/delivery",
+    phase: 2,
+    done: (c) => (c.zones ? plural(c.zones, "zone") : null),
+  },
+  {
+    title: "Add FAQs and policies",
+    href: "/app/knowledge",
+    phase: 2,
+    done: (c) =>
+      c.faqs + c.policies
+        ? `${plural(c.faqs, "FAQ")}, ${plural(c.policies, "policy", "policies")}`
+        : null,
+  },
   { title: "Test in the Playground", href: "/app/playground", phase: 3 },
   { title: "Customise and install the widget", href: "/app/widget", phase: 5 },
 ];
 
 const KPIS = ["Conversations", "Automated answers", "Escalations", "Unanswered"];
 
-export default async function OverviewPage() {
-  const { user, store } = await requireStore();
+export default function OverviewPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <OverviewContent />
+    </Suspense>
+  );
+}
+
+async function OverviewContent() {
+  const { user, store } = await requireStoreForData();
   const firstName = user.name.split(" ")[0] ?? user.name;
+  const counts = await countStoreContent(store.id);
+  const steps = SETUP_STEPS.map((step) => ({ ...step, detail: step.done?.(counts) ?? null }));
+  const doneCount = steps.filter((s) => s.detail).length;
 
   return (
     <div className="space-y-6">
@@ -38,21 +79,40 @@ export default async function OverviewPage() {
         </CardHeader>
         <CardContent>
           <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div className="h-full w-0 rounded-full bg-primary" />
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${(doneCount / steps.length) * 100}%` }}
+            />
           </div>
-          <p className="mb-4 text-sm text-muted-foreground">0 of {SETUP_STEPS.length} done</p>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {doneCount} of {steps.length} done
+          </p>
           <ul className="divide-y rounded-lg border">
-            {SETUP_STEPS.map((step) => (
+            {steps.map((step) => (
               <li key={step.href}>
                 <Link
                   href={step.href}
                   className="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/60"
                 >
-                  <Circle className="size-4 shrink-0 text-muted-foreground" aria-label="Not done" />
-                  <span className="flex-1 font-medium">{step.title}</span>
-                  <Badge variant="outline" className="hidden sm:inline-flex">
-                    Phase {step.phase}
-                  </Badge>
+                  {step.detail ? (
+                    <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Done" />
+                  ) : (
+                    <Circle
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-label="Not done"
+                    />
+                  )}
+                  <span className="flex-1">
+                    <span className="font-medium">{step.title}</span>
+                    {step.detail && (
+                      <span className="block text-xs text-muted-foreground">{step.detail}</span>
+                    )}
+                  </span>
+                  {!step.detail && step.phase > 2 && (
+                    <Badge variant="outline" className="hidden sm:inline-flex">
+                      Coming in phase {step.phase}
+                    </Badge>
+                  )}
                   <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
                 </Link>
               </li>

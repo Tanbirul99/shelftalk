@@ -13,5 +13,21 @@
       "password": "demo-pass-5678",
       "store": "Green Basket Test"
     }
+  ],
+  "seed": [
+    {
+      "key": "deshi",
+      "name": "Demo Owner",
+      "email": "demo@shelftalk.test",
+      "password": "Seed-s0ZNMTx2tmK3UT",
+      "store": "Deshi Pantry"
+    },
+    {
+      "key": "greenleaf",
+      "name": "Green Leaf Owner",
+      "email": "greenleaf@shelftalk.test",
+      "password": "Seed-9gQ0wz2YP2o3bM",
+      "store": "Green Leaf Organics"
+    }
   ]
 }

@@ -1,15 +1,28 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/dashboard/placeholder-page";
+import { Suspense } from "react";
+import { getNavItem } from "@/components/dashboard/nav";
+import { PageHeader } from "@/components/dashboard/page-header";
+import { PageSkeleton } from "@/components/dashboard/page-skeleton";
+import { requireStoreForData } from "@/server/dal";
+import { listZones } from "@/server/repositories/delivery-zones";
+import { DeliveryManager } from "./delivery-manager";
 
 export const metadata: Metadata = { title: "Delivery" };
 
-export default function Page() {
+export default function DeliveryPage() {
+  const nav = getNavItem("/app/delivery");
   return (
-    <PlaceholderPage
-      href="/app/delivery"
-      phase={2}
-      emptyTitle="No delivery zones yet"
-      emptyText="Set delivery charges by district so the assistant can answer “How much to Rangpur?” exactly."
-    />
+    <div className="space-y-6">
+      <PageHeader title={nav.title} description={nav.description} />
+      <Suspense fallback={<PageSkeleton />}>
+        <DeliveryContent />
+      </Suspense>
+    </div>
   );
+}
+
+async function DeliveryContent() {
+  const { store } = await requireStoreForData();
+  const zones = await listZones(store.id);
+  return <DeliveryManager zones={zones} />;
 }

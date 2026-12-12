@@ -33,6 +33,7 @@ git clone <this repo> shelftalk && cd shelftalk
 npm install
 cp .env.example .env          # then set DATABASE_URL and BETTER_AUTH_SECRET
 npm run db:migrate            # creates the tables
+npm run db:seed               # optional: two demo stores (see tests/fixtures/test-accounts.json)
 npm run dev                   # http://localhost:3000
 ```
 
@@ -45,14 +46,16 @@ Create the database first, e.g. `psql -U postgres -c "CREATE DATABASE shelftalk;
 | `npm run dev` | Start the dev server |
 | `npm run lint` | ESLint, including architecture rules (pure `src/core`, no DB access outside `src/server`) |
 | `npm run typecheck` | Generate route types and run `tsc` |
-| `npm test` | Unit tests (Vitest) |
+| `npm test` | Unit + integration tests (Vitest; integration tests need `DATABASE_URL`) |
+| `npm run test:coverage` | Tests with the coverage gate (≥ 90% on pricing, delivery, districts, money) |
 | `npm run db:migrate` | Create/apply database migrations |
+| `npm run db:seed` | Build the Deshi Pantry and Green Leaf Organics demo stores (safe to re-run) |
 | `npm run db:studio` | Browse the database |
 
 ## Project structure
 
 ```text
-prisma/              database schema and migrations
+prisma/              database schema, migrations and demo seed
 src/app/             routes: landing, auth, onboarding, dashboard (/app)
 src/core/            pure business logic (no framework or DB imports)
 src/server/          database client, auth, data access layer, repositories

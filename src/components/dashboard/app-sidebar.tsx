@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import {
   Sidebar,
@@ -23,16 +23,31 @@ function isActive(pathname: string, href: string) {
   return href === "/app" ? pathname === "/app" : pathname.startsWith(href);
 }
 
-function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+function NavButton({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
   return (
+    <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+      <Link href={item.href}>
+        <Icon aria-hidden />
+        <span>{item.title}</span>
+      </Link>
+    </SidebarMenuButton>
+  );
+}
+
+/** Reads the URL, which is only known at request time on dynamic routes. */
+function ActiveNavButton({ item }: { item: NavItem }) {
+  const pathname = usePathname();
+  return <NavButton item={item} active={isActive(pathname, item.href)} />;
+}
+
+/** The link renders in the static shell; only its highlight waits for the URL. */
+function NavLink({ item }: { item: NavItem }) {
+  return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={isActive(pathname, item.href)} tooltip={item.title}>
-        <Link href={item.href}>
-          <Icon aria-hidden />
-          <span>{item.title}</span>
-        </Link>
-      </SidebarMenuButton>
+      <Suspense fallback={<NavButton item={item} active={false} />}>
+        <ActiveNavButton item={item} />
+      </Suspense>
     </SidebarMenuItem>
   );
 }
@@ -42,8 +57,6 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
  * in as slots so they can stream inside their own Suspense boundaries.
  */
 export function AppSidebar({ storeSlot, userSlot }: { storeSlot: ReactNode; userSlot: ReactNode }) {
-  const pathname = usePathname();
-
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="gap-3 px-3 pt-4">
@@ -63,7 +76,7 @@ export function AppSidebar({ storeSlot, userSlot }: { storeSlot: ReactNode; user
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => (
-                  <NavLink key={item.href} item={item} pathname={pathname} />
+                  <NavLink key={item.href} item={item} />
                 ))}
               </SidebarMenu>
             </SidebarGroupContent>
@@ -72,7 +85,7 @@ export function AppSidebar({ storeSlot, userSlot }: { storeSlot: ReactNode; user
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
-          <NavLink item={SETTINGS_NAV} pathname={pathname} />
+          <NavLink item={SETTINGS_NAV} />
         </SidebarMenu>
         {userSlot}
       </SidebarFooter>

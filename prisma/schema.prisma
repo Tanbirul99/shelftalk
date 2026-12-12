@@ -106,5 +106,245 @@ model Store {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  categories       Category[]
+  products         Product[]
+  variants         ProductVariant[]
+  alternatives     ProductAlternative[]
+  offers           Offer[]
+  offerItems       OfferItem[]
+  deliveryZones    DeliveryZone[]
+  knowledgeEntries KnowledgeEntry[]
+
   @@map("store")
+}
+
+// ─── Catalog ────────────────────────────────────────────────────────────────
+// Every tenant table carries storeId; money is integer paisa (*Minor);
+// percentages are basis points (1000 = 10%). CHECK constraints and partial
+// unique indexes live in the migration SQL (Prisma can't express them).
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum SizeUnit {
+  G
+  KG
+  ML
+  L
+  PCS
+}
+
+model Category {
+  id         String      @id @default(cuid())
+  storeId    String
+  store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String      @db.VarChar(60)
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  products   Product[]
+  offerItems OfferItem[]
+
+  @@unique([storeId, name])
+  @@index([storeId, sortOrder])
+  @@map("category")
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  storeId     String
+  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name        String        @db.VarChar(120)
+  brand       String?       @db.VarChar(80)
+  description String?
+  ingredients String?
+  shelfLife   String?       @db.VarChar(80)
+  imageUrl    String?
+  productUrl  String?
+  /// Other names customers use, e.g. "modhu", "মধু". Max 20.
+  aliases     String[]      @default([])
+  tags        String[]      @default([])
+  featured    Boolean       @default(false)
+  status      ProductStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  variants      ProductVariant[]
+  alternatives  ProductAlternative[] @relation("ProductAlternatives")
+  alternativeOf ProductAlternative[] @relation("AlternativeProduct")
+  offerItems    OfferItem[]
+
+  @@index([storeId, status])
+  @@index([storeId, categoryId])
+  @@map("product")
+}
+
+model ProductVariant {
+  id             String      @id @default(cuid())
+  storeId        String
+  store          Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Display name, e.g. "500 g".
+  name           String      @db.VarChar(60)
+  sku            String      @db.VarChar(60)
+  sizeValue      Float?
+  sizeUnit       SizeUnit?
+  priceMinor     Int
+  compareAtMinor Int?
+  stockQty       Int         @default(0)
+  trackStock     Boolean     @default(true)
+  lowStockAt     Int         @default(5)
+  isDefault      Boolean     @default(false)
+  sortOrder      Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  offerItems     OfferItem[]
+
+  @@unique([storeId, sku])
+  @@index([productId])
+  @@map("product_variant")
+}
+
+model ProductAlternative {
+  id            String  @id @default(cuid())
+  storeId       String
+  store         Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation("ProductAlternatives", fields: [productId], references: [id], onDelete: Cascade)
+  alternativeId String
+  alternative   Product @relation("AlternativeProduct", fields: [alternativeId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, alternativeId])
+  @@index([storeId])
+  @@map("product_alternative")
+}
+
+// ─── Offers ─────────────────────────────────────────────────────────────────
+
+enum OfferType {
+  PERCENT
+  BULK_TIER
+  BUNDLE
+}
+
+enum OfferScope {
+  ALL
+  CATEGORY
+  PRODUCT
+  VARIANT
+}
+
+model Offer {
+  id               String      @id @default(cuid())
+  storeId          String
+  store            Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name             String      @db.VarChar(80)
+  type             OfferType
+  /// PERCENT only: 1–9000 (0.01%–90%).
+  percentBps       Int?
+  /// BULK_TIER only: [{ minQty, percentBps }] ascending by minQty.
+  tiers            Json?
+  /// BUNDLE only: fixed price for one set of the bundle items.
+  bundlePriceMinor Int?
+  /// Shown to customers, e.g. "Cash on delivery only".
+  conditions       String?     @db.VarChar(300)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  isActive         Boolean     @default(true)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  items            OfferItem[]
+
+  @@index([storeId, isActive])
+  @@map("offer")
+}
+
+model OfferItem {
+  id         String          @id @default(cuid())
+  storeId    String
+  store      Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  offerId    String
+  offer      Offer           @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  scope      OfferScope
+  categoryId String?
+  category   Category?       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  productId  String?
+  product    Product?        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId  String?
+  variant    ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  /// Units per bundle set (BUNDLE); 1 otherwise.
+  quantity   Int             @default(1)
+
+  @@index([offerId])
+  @@index([storeId, productId])
+  @@index([storeId, variantId])
+  @@index([storeId, categoryId])
+  @@map("offer_item")
+}
+
+// ─── Delivery ───────────────────────────────────────────────────────────────
+
+model DeliveryZone {
+  id             String   @id @default(cuid())
+  storeId        String
+  store          Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name           String   @db.VarChar(60)
+  /// District codes from src/core/districts (e.g. "dhaka", "chattogram").
+  districts      String[] @default([])
+  chargeMinor    Int
+  /// Free delivery when the order subtotal is at least this amount.
+  freeAboveMinor Int?
+  minDays        Int
+  maxDays        Int
+  cod            Boolean  @default(true)
+  /// Used for districts not listed in any zone. One per store.
+  isDefault      Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([storeId])
+  @@map("delivery_zone")
+}
+
+// ─── Knowledge base ─────────────────────────────────────────────────────────
+
+enum KnowledgeKind {
+  FAQ
+  POLICY
+}
+
+enum PolicyType {
+  RETURN
+  DELIVERY
+  PAYMENT
+  HOW_TO_ORDER
+  ORDER_TRACKING
+  ABOUT
+}
+
+model KnowledgeEntry {
+  id           String        @id @default(cuid())
+  storeId      String
+  store        Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind         KnowledgeKind
+  policyType   PolicyType?
+  /// FAQ: the question. POLICY: the page title.
+  title        String        @db.VarChar(200)
+  /// FAQ: the answer (≤ 2,000 chars). POLICY: Markdown (≤ 10,000 chars).
+  content      String
+  /// FAQ only: other ways customers ask the same question.
+  altQuestions String[]      @default([])
+  published    Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([storeId, kind, published])
+  @@map("knowledge_entry")
 }

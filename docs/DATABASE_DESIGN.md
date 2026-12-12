@@ -87,7 +87,7 @@ erDiagram
     string productId FK
     string name
     string sku
-    decimal sizeValue
+    float sizeValue
     enum sizeUnit
     int priceMinor
     int compareAtMinor
@@ -197,7 +197,8 @@ erDiagram
 - `status`: ACTIVE / DRAFT / ARCHIVED (the bot sees only ACTIVE).
 - Each product has ≥ 1 variant and exactly one `isDefault` variant.
 - `sku` unique per store. `priceMinor ≥ 0`. `compareAtMinor` null or > price. `stockQty ≥ 0`.
-- `sizeUnit`: G, KG, ML, L, PCS. `aliases`/`tags` ≤ 20 each.
+- `sizeValue` (float, e.g. 0.5) + `sizeUnit` (G, KG, ML, L, PCS): both set or both null. `aliases`/`tags` ≤ 20 each; aliases are stored lowercase.
+- Editing a product keeps existing variant IDs, so offers that target a variant survive edits.
 
 **Offer:**
 | type | Required fields | Example |
@@ -207,7 +208,7 @@ erDiagram
 | `BUNDLE` | `bundlePriceMinor` + ≥ 2 `OfferItem`s with `scope = VARIANT` and `quantity` | Honey 500 g + Ghee 500 g = ৳1,800 |
 
 - `OfferItem.scope`: ALL / CATEGORY / PRODUCT / VARIANT. Exactly the matching FK is set (DB CHECK).
-- `endsAt > startsAt` (CHECK). Offers don't stack; the engine picks the best one.
+- Owners pick dates; `startsAt` is the start of that day and `endsAt` the start of the day **after** the end date, both in Asia/Dhaka (so the end day is inclusive). `endsAt > startsAt` (CHECK). Offers don't stack; the engine picks the best one.
 
 **DeliveryZone:** `districts` = array of district codes from the constant list in `src/core/districts` (64 districts, en/bn names, spellings). A district may appear in only one zone per store (validated in the service + tested). One `isDefault` zone per store (partial unique index). `minDays ≤ maxDays`.
 
@@ -253,7 +254,9 @@ StoreMember (one owner), Inventory (stock is on the variant), separate Discount/
 ---
 
 ## 6. Seed data
-- **Deshi Pantry** (fictional, main demo): 8 categories, ~30 products / ~70 variants (honey, ghee, oils, spices, dates, rice, tea, snacks), some out of stock and low stock, Bangla/Banglish aliases, 4 offers (incl. 1 expired), 3 delivery zones (Inside Dhaka ৳70 · Dhaka Suburbs ৳100 · Outside Dhaka ৳130 default, COD), 12 FAQs, 5 policy pages.
-- **Green Leaf Organics** (second store): a small catalog with overlapping names, for isolation tests.
-- **~40 synthetic conversations** over 30 days so analytics isn't empty.
-- **Demo user** (read-only) + a local dev user. Seeds are deterministic (fixed IDs) for reproducible tests.
+`npm run db:seed` (`prisma/seed.ts`, data in `prisma/seed/data.ts`). Re-runnable: it replaces only the two seed stores' content and never touches other users. Every row passes the same Zod schemas as the dashboard.
+- **Deshi Pantry** (fictional, main demo): 8 categories, 31 products / 63 variants (honey, molasses, ghee, oils, rice, spices, lentils, tea, dry fruits, snacks), out-of-stock and low-stock items, one draft, Bangla/Banglish aliases, alternatives for out-of-stock items. 5 offers: honey bulk tier (3+ → 10%, 6+ → 15%), ghee 5%, honey + ghee combo ৳1,800, one scheduled, one expired (dates relative to the seed day). 3 delivery zones (Inside Dhaka ৳70 · Dhaka Suburbs ৳100 · Outside Dhaka ৳130 default, COD), 12 FAQs, 5 policy pages (order tracking left missing on purpose).
+- **Green Leaf Organics** (second store): 6 products with overlapping names, 1 offer, Dhaka-only delivery (no default zone), 3 FAQs, 1 policy.
+- **Owner accounts** `demo@shelftalk.test` and `greenleaf@shelftalk.test`; passwords live in `tests/fixtures/test-accounts.json` (local test values only).
+- IDs are deterministic (`dp-prod-mustard-honey`, `dp-var-mustard-honey-1kg`, `dp-offer-honey-bulk`, …) so tests and demo links stay stable.
+- *(Phase 6)* ~40 synthetic conversations over 30 days so analytics isn't empty; read-only demo mode.
