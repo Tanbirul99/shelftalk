@@ -63,6 +63,8 @@ export type Understanding = {
   entities: Entities;
   /** Canonical product words left after removing sizes, quantities, budgets and districts. */
   productWords: string[];
+  /** The FAQ the AI picked for this question (never set by the rules). */
+  faqId?: string | null;
 };
 
 type Cue =
@@ -219,6 +221,29 @@ const WORD_NUMBERS: Record<string, number> = {
   নয়: 9,
   দশ: 10,
 };
+const GROUP_WORDS: Record<string, number> = {
+  couple: 2,
+  pair: 2,
+  dozen: 12,
+  jora: 2,
+  জোড়া: 2,
+  duto: 2,
+  duti: 2,
+  দুটি: 2,
+  দুটো: 2,
+};
+
+/** Counts written as words: "two boxes", "duita", "তিনটা". Used to check the AI's reading. */
+export function spelledCounts(text: string): Set<number> {
+  const found = new Set<number>();
+  for (const token of normalizeText(text).split(" ")) {
+    const bare = token.replace(/(?:ta|ti|te|টা|টি|টে)$/u, "");
+    const value = GROUP_WORDS[token] ?? WORD_NUMBERS[token] ?? WORD_NUMBERS[bare];
+    if (value) found.add(value);
+  }
+  return found;
+}
+
 const WORD_QUANTITY = reG(`${B}(${Object.keys(WORD_NUMBERS).join("|")})\\s*(${QTY_UNITS})${E}`);
 const BUDGET_BEFORE = reG(
   `(?:under|below|within|less than|upto|up to|max(?:imum)?|budget(?: is| of)?|er moddhe)\\s*(?:tk|taka|bdt|টাকা)?\\s*(\\d+)`,

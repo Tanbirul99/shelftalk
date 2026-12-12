@@ -45,5 +45,8 @@ next-env.d.ts
 # allow the example env file
 !.env.example
 
+# saved AI answers of `npm run eval:ai`
+/.cache/
+
 # generated Prisma client
 /src/generated/

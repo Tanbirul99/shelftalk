@@ -34,9 +34,9 @@ APP_URL="http://localhost:3000"
 # AI (optional). Leave AI_PROVIDER=none to run without AI.
 AI_PROVIDER="openai_compatible"            # openai_compatible | none
 AI_BASE_URL="https://api.groq.com/openai/v1"
-AI_MODEL="<a current Groq instruct model>"
+AI_MODEL="openai/gpt-oss-120b"
 AI_API_KEY=""
-AI_DAILY_LIMIT="500"                       # protects the free quota; 0 = unlimited
+AI_DAILY_LIMIT="500"                       # AI calls per day, all stores together; 0 = no AI calls
 
 DEMO_MODE="false"                          # true on the public demo: read-only dashboard
 ```

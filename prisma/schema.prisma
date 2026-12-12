@@ -452,3 +452,15 @@ model ProductMention {
   @@index([messageId])
   @@map("product_mention")
 }
+
+/// Counts events per time window: the daily AI cap now, widget rate limits later.
+model UsageCounter {
+  /// e.g. "ai:day:{storeId}", "ai:day:global"
+  key         String   @db.VarChar(100)
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("usage_counter")
+}

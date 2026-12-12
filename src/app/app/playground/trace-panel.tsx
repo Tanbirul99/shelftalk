@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
-import type { Outcome, Trace } from "@/core/engine/types";
+import type { AiStep, Outcome, Trace } from "@/core/engine/types";
 import { formatMoney } from "@/core/money/format";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,50 @@ function Score({ value }: { value: number }) {
   );
 }
 
-/** Shows how the rule-based engine understood and answered one message. */
+const STEP_STYLE: Record<AiStep["status"], { label: string; className: string }> = {
+  used: { label: "AI used", className: "bg-success/10 text-success" },
+  skipped: { label: "Not needed", className: "bg-muted text-muted-foreground" },
+  failed: { label: "Failed, rules used", className: "bg-warning/15 text-warning" },
+  rejected: { label: "Blocked, template used", className: "bg-destructive/10 text-destructive" },
+};
+
+function AiStepRow({ title, step }: { title: string; step: AiStep }) {
+  const style = STEP_STYLE[step.status];
+  return (
+    <li className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <span>{title}</span>
+        <Badge variant="secondary" className={cn("border-transparent", style.className)}>
+          {style.label}
+        </Badge>
+        {step.ms > 0 && (
+          <span className="text-xs text-muted-foreground tabular-nums">{step.ms} ms</span>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">{step.note}</p>
+      {step.problems && step.problems.length > 0 && (
+        <ul className="list-disc space-y-0.5 pl-4 text-xs text-destructive">
+          {step.problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      {step.draft && (
+        <p className="rounded-md bg-muted px-2 py-1.5 text-xs whitespace-pre-line">
+          <span className="font-medium">Blocked draft:</span> {step.draft}
+        </p>
+      )}
+      {step.facts && (
+        <details className="rounded-md bg-muted px-2 py-1.5 text-xs">
+          <summary className="cursor-pointer font-medium">The engine&apos;s own answer</summary>
+          <p className="mt-1 whitespace-pre-line">{step.facts}</p>
+        </details>
+      )}
+    </li>
+  );
+}
+
+/** Shows how the assistant understood and answered one message. */
 export function TracePanel({ trace, outcome }: { trace: Trace; outcome: Outcome }) {
   const e = trace.entities;
   const entities: [string, string][] = [];
@@ -68,6 +111,20 @@ export function TracePanel({ trace, outcome }: { trace: Trace; outcome: Outcome 
           <p className="mt-1 text-xs text-muted-foreground">Cues: {trace.cues.join(", ")}</p>
         )}
       </Section>
+
+      {trace.ai && (
+        <Section title="AI">
+          <ul className="space-y-2.5">
+            <AiStepRow title="Reading the message" step={trace.ai.understanding} />
+            <AiStepRow title="Writing the reply" step={trace.ai.writing} />
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+            {trace.ai.model}
+            {trace.ai.inputTokens > 0 &&
+              ` · ${trace.ai.inputTokens} + ${trace.ai.outputTokens} tokens`}
+          </p>
+        </Section>
+      )}
 
       {(entities.length > 0 || trace.productWords.length > 0) && (
         <Section title="Details found">

@@ -11,6 +11,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // The first database connection can take several seconds on a busy laptop.
+    testTimeout: 20_000,
+    // Tests never call a real AI service, whatever .env says.
+    env: { AI_PROVIDER: "none" },
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
     coverage: {
       provider: "v8",

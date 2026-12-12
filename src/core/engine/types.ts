@@ -98,9 +98,31 @@ export type ProductMentionData = {
   wasInStock: boolean;
 };
 
+/** What happened in one AI step (reading the message or writing the reply). */
+export type AiStep = {
+  status: "used" | "skipped" | "failed" | "rejected";
+  note: string;
+  ms: number;
+  /** Why the validator refused the draft. */
+  problems?: string[];
+  draft?: string;
+  /** The engine's own answer that the AI text was checked against. */
+  facts?: string;
+};
+
+export type AiTrace = {
+  model: string;
+  understanding: AiStep;
+  writing: AiStep;
+  inputTokens: number;
+  outputTokens: number;
+};
+
 /** Everything the "Why?" panel shows. */
 export type Trace = {
-  mode: "rule-based";
+  mode: "rule-based" | "ai";
+  /** Null when AI was off for this message. */
+  ai: AiTrace | null;
   language: Language;
   intent: Intent;
   reason: string;

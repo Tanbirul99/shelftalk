@@ -85,6 +85,8 @@ export function respond(params: {
   state?: ConversationState | null;
   message: string;
   now: Date;
+  /** The AI-assisted reading of the message; without it the rules read it. */
+  understanding?: Understanding;
 }): EngineResult {
   return new Turn(
     params.snapshot,
@@ -92,6 +94,7 @@ export function respond(params: {
     params.state ?? INITIAL_STATE,
     params.message,
     params.now,
+    params.understanding,
   ).run();
 }
 
@@ -120,11 +123,14 @@ class Turn {
     private readonly prev: ConversationState,
     private readonly message: string,
     private readonly now: Date,
+    understanding?: Understanding,
   ) {
-    this.nlu = understand(message, {
-      expectDistrict: prev.pendingIntent === "delivery",
-      expectChoice: prev.pendingChoice.length > 0,
-    });
+    this.nlu =
+      understanding ??
+      understand(message, {
+        expectDistrict: prev.pendingIntent === "delivery",
+        expectChoice: prev.pendingChoice.length > 0,
+      });
     // Messages without letters ("2") keep the conversation's language.
     this.lang = /\p{L}/u.test(message) ? this.nlu.language : prev.language;
     this.t = templatesFor(this.lang);
@@ -148,6 +154,7 @@ class Turn {
     const { entities } = this.nlu;
     const trace: Trace = {
       mode: "rule-based",
+      ai: null,
       language: this.lang,
       intent: this.intent,
       reason: this.nlu.reason,
@@ -828,6 +835,10 @@ class Turn {
   private faqOrPolicy(): void {
     const { policyType, mentionsPolicy } = this.nlu.entities;
     const faq = this.faqCandidates[0];
+    const picked = this.snapshot.faqs.find((f) => f.id === this.nlu.faqId);
+    if (picked && !(mentionsPolicy && policyType)) {
+      return this.answerFaq({ ...picked, score: 1 });
+    }
     const policy = policyType
       ? this.snapshot.policies.find((p) => p.policyType === policyType)
       : undefined;

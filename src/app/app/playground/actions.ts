@@ -9,6 +9,7 @@ import { NotFoundError } from "@/server/repositories/tenant";
 
 const inputSchema = z.object({
   conversationId: z.string().min(1).max(40).nullable(),
+  useAi: z.boolean(),
   text: z.string().trim().min(1, "Type a message").max(MAX_MESSAGE_LENGTH),
 });
 
@@ -38,6 +39,7 @@ export async function sendPlaygroundMessage(
       visitorId: `playground:${user.id}`.slice(0, 64),
       isTest: true,
       text: parsed.data.text,
+      useAi: parsed.data.useAi,
     });
     return {
       ok: true,

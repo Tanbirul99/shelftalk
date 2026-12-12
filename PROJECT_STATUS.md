@@ -7,8 +7,8 @@
 | Item | Status |
 |---|---|
 | Plan | ✅ **v2 (portfolio edition) complete.** Lighter scope, laptop-friendly |
-| Code | ✅ Phases 1–3 committed locally (v0.1.0, v0.2.0, v0.3.0). ✅ **Phase 3 (answer engine without AI) done and verified** on 2026-12-12: lint, format, typecheck, 154 tests (incl. real-DB assistant persistence), eval 66/66 cases, production build, Playground browser check (S1–S8, choice chips, Bangla, desktop + narrow) |
-| Next action | **First GitHub push (ask the owner first)** → Phase 4 on the owner's go-ahead |
+| Code | ✅ Phases 1–4 on GitHub (v0.1.0 to v0.4.0). ✅ **Phase 4 (AI layer) done and checked with a real Groq model** on 2026-12-12. ✅ **Phase 3 (answer engine without AI) done and verified** on 2026-12-12: lint, format, typecheck, 154 tests (incl. real-DB assistant persistence), eval 66/66 cases, production build, Playground browser check (S1–S8, choice chips, Bangla, desktop + narrow) |
+| Next action | Phase 5 (chat widget) on the owner's go-ahead |
 
 ## Dev machine (checked 2026-12-12)
 12 GB RAM · Intel i5-8265U (4 cores) · Intel UHD 620 (no dedicated GPU) · Node 24 · npm 11 · Git · **PostgreSQL 18 running natively**. No Docker, no Ollama, no pnpm, and none are needed.
@@ -19,7 +19,7 @@
 | 1 | Foundation (Next.js, auth, onboarding, dashboard shell, CI) | ✅ Done | v0.1.0 |
 | 2 | Store data & business engine (catalog, offers, delivery, KB, pricing tests) | ✅ Done | v0.2.0 |
 | 3 | Answer engine without AI + Playground + eval | ✅ Done | v0.3.0 |
-| 4 | AI layer (Groq, validator, memory) | ⬜ | v0.4.0 |
+| 4 | AI layer (Groq, validator, memory) | ✅ Done | v0.4.0 |
 | 5 | Embeddable chat widget + `/demo` storefront | ⬜ | v0.5.0 |
 | 6 | Conversations, analytics, deploy & showcase | ⬜ | v1.0.0 |
 
@@ -55,6 +55,7 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 | 2026-12-12 | Phase 2 built: catalog, offers, delivery zones, knowledge base, pricing/delivery engines, seed |
 | 2026-12-12 | Phase 2 committed (v0.2.0) |
 | 2026-12-12 | Phase 3 built: matching, rule-based NLU, answer engine, templates (en/bn), conversations tables, Playground with "Why?" panel, eval (66 cases) |
+| 2026-12-12 | Phase 4 built: AI adapter, AI understanding and writing, grounding validator, daily AI cap, Playground AI switch, 59 held-out eval cases |
 
 ## Phase 1 notes
 - **Session reads under Cache Components:** `src/server/dal.ts` wraps the session + store lookup in `'use cache: private'` (browser-only cache, never on the server), as the bundled Next.js guide recommends. Without it, Next's instant-navigation validation flagged the DB lookup on every dashboard page. Server Actions use the uncached `requireUserForAction()`.
@@ -78,3 +79,17 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 - **Escalation (E9):** complaint/refund/"not received" words or asking for a person → contact buttons and `ESCALATED`; two failed answers in a row → offer the store team.
 - **Plan deviation:** golden cases are typed TypeScript (`tests/eval/cases.ts`) instead of YAML, so no YAML dependency and the compiler checks every case.
 - **Seed changes for the scenarios:** Mustard Flower Honey 250 g ৳280 / 500 g ৳520 / 1 kg ৳980; 5 L mustard oil out of stock (alternative: coconut oil); Outside Dhaka 2–5 days; honey + ghee combo ৳2,200; more `healthy`/`breakfast` tags; WhatsApp number on Deshi Pantry.
+
+## Phase 4 notes
+- **Result on Groq (`docs/eval/phase4-groq.md`):** intent accuracy 96.6% English and 94.5% Banglish (rules alone: 82.8% and 80.0%); held-out cases 60.3% → 89.7%; no number shown that the engine never said; S1–S9 pass; AI time p95 2.3 s.
+- **What the gates missed:** reading all 72 AI replies of the first run by hand turned up two that used only true numbers and were still misleading: "the ৳2,200 combo with 5% off" (offers don't stack) and "500 g costs ৳1,560" (the price of three). Offer notes now stay on the cards, a quote has to say its quantity, and Bangla replies have to keep the product's own name.
+- **How clean the numbers are:** the first run was made before any change. Afterwards the validator, the writing prompt and one product-matching step changed because of what it showed (held-out cases passed: 52 → 53 of 59; intent accuracy stayed the same).
+- **Known misses:** "if it arrives broken, what happens?" is treated as a complaint (the customer gets contact buttons, not the policy) · "charr" (discount) and "bikash e dewa jabe" are misread · "only 3 left" in an AI reply doesn't always say which size · "shelf life 12 months" can become "12 months after you buy it" · some calls time out on the free tier (4 of about 170 at a 6 s limit), and those customers get the rule-based answer.
+- **Pipeline (`src/core/ai`):** rules read the message → if they are unsure, the AI reads it (strict JSON schema) → the engine decides → the AI rewords the engine's answer → the validator checks it → any problem shows the template.
+- **Rules keep the last word** on injections, complaints, greetings and choices they recognise, and on every number they can read. A quantity, size or budget from the AI counts only if the customer wrote it (in digits or words).
+- **Fixed text stays fixed:** refusals, escalations, clarifying questions, "not found", offers, and the owner's FAQ and policy text are never reworded (FAQ and policy text may be translated for customers who write Bangla).
+- **Validator (`validate.ts`):** numbers by kind (money, %, size), price belongs to the right product and size, product and offer names, promises (free, refund, guarantee, health…), required totals, out of stock, language, links, length.
+- **Limits:** 4 s per AI call including one retry; at most 2 calls per message; after a failed call the turn goes on without AI. The daily cap is one atomic SQL statement per store and for the whole installation.
+- **Default model:** `openai/gpt-oss-120b`, because Groq retired the older Llama models on 2026-08-16.
+- **Held-out baseline (rules only):** intent 60.3%, 26 of 59 cases fully pass, against 100% on the golden cases. The rules were not changed to fit the held-out cases. The AI merge step was: it now accepts spelled-out counts ("two boxes", "duita") after they turned out to be dropped.
+- **Known, local only:** on the dev laptop (Windows, Node 24.15) a test process that uses the database sometimes dies with exit code 3221226505 (3 of about 170 full runs). No assertion ever failed in those runs, and one crash hit a Phase 2 test that had not changed. The cause is not proven; [nodejs/node#56645](https://github.com/nodejs/node/issues/56645) looks similar. Run the tests again if it happens. CI runs on Linux with Node 22.

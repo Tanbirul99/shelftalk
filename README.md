@@ -4,7 +4,7 @@
 
 ShelfTalk answers customer questions like *"Do you have 1kg honey? How much for 3? Delivery to Rangpur?"* from the store's real catalog, offers and delivery zones. **Code calculates every price, total and delivery charge. The AI only understands the question and words the answer.**
 
-> 🚧 **Work in progress.** Phase 1 of 6 (foundation) is done. See [the roadmap](docs/DEVELOPMENT_ROADMAP.md) and [project status](PROJECT_STATUS.md).
+> 🚧 **Work in progress.** Phases 1–4 of 6 are done (store data, pricing engine, rule-based assistant, AI layer); the chat widget is next. [Eval: rules vs AI](docs/eval/phase4-groq.md). See [the roadmap](docs/DEVELOPMENT_ROADMAP.md) and [project status](PROJECT_STATUS.md).
 
 ## Why
 
@@ -51,6 +51,7 @@ Create the database first, e.g. `psql -U postgres -c "CREATE DATABASE shelftalk;
 | `npm run db:migrate` | Create/apply database migrations |
 | `npm run db:seed` | Build the Deshi Pantry and Green Leaf Organics demo stores (safe to re-run) |
 | `npm run eval` | Run the golden conversations through the rule-based engine and write `docs/eval/phase3-rule-based.md` (`-- --check` fails on a broken gate) |
+| `npm run eval:ai` | Run all cases with and without AI, using the AI settings in `.env`, and write `docs/eval/phase4-groq.md`. Answers are cached, so it can continue after a free-tier limit |
 | `npm run db:studio` | Browse the database |
 
 ## Project structure

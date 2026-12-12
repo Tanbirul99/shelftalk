@@ -30,17 +30,31 @@ const TEST_PROMPTS: { label: string; text: string }[] = [
   { label: "Bangla", text: "মধু আছে?" },
 ];
 
+/** AI = the customer read AI-written text that passed the fact check. */
+function WrittenBy({ trace }: { trace: PlaygroundReply["trace"] }) {
+  const byAi = trace.ai?.writing.status === "used";
+  return (
+    <Badge variant={byAi ? "default" : "secondary"} className="h-5 px-1.5 text-[11px]">
+      {byAi ? "AI" : "Template"}
+    </Badge>
+  );
+}
+
 export function Playground({
   storeName,
   hasProducts,
+  aiModel,
 }: {
   storeName: string;
   hasProducts: boolean;
+  /** Null when no AI is configured (rule-based answers only). */
+  aiModel: string | null;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [useAi, setUseAi] = useState(aiModel !== null);
   const [pending, startTransition] = useTransition();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +70,11 @@ export function Playground({
     setDraft("");
     setMessages((m) => [...m, { id: `c-${Date.now()}`, role: "customer", text: display }]);
     startTransition(async () => {
-      const result = await sendPlaygroundMessage({ conversationId, text: trimmed });
+      const result = await sendPlaygroundMessage({
+        conversationId,
+        text: trimmed,
+        useAi,
+      });
       if (!result.ok) {
         toast.error(result.error);
         return;
@@ -90,10 +108,18 @@ export function Playground({
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <div className="flex items-center gap-2" title="AI answers arrive in Phase 4">
-              <Switch id="ai-toggle" checked={false} disabled aria-describedby="ai-toggle-note" />
+            <div
+              className="flex items-center gap-2"
+              title={aiModel ? `Model: ${aiModel}` : "Add AI_API_KEY in .env to switch AI on"}
+            >
+              <Switch
+                id="ai-toggle"
+                checked={useAi}
+                onCheckedChange={setUseAi}
+                disabled={!aiModel || pending}
+              />
               <Label htmlFor="ai-toggle" className="text-xs text-muted-foreground">
-                AI <span id="ai-toggle-note">(Phase 4)</span>
+                {aiModel ? "AI" : "AI (no key set)"}
               </Label>
             </div>
             <Button
@@ -132,6 +158,7 @@ export function Playground({
                 role="bot"
                 selected={selected?.id === m.id}
                 onSelect={() => setSelectedId(m.id)}
+                meta={<WrittenBy trace={m.trace} />}
                 footer={
                   <MessageCards
                     cards={m.cards}
@@ -194,7 +221,7 @@ export function Playground({
           <CardTitle className="text-base">Why?</CardTitle>
           {selected && (
             <Badge variant="secondary" className="tabular-nums">
-              {selected.latencyMs} ms · rule-based
+              {selected.latencyMs} ms · {selected.trace.mode === "ai" ? "with AI" : "rule-based"}
             </Badge>
           )}
         </CardHeader>

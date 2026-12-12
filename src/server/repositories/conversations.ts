@@ -28,6 +28,19 @@ export async function getConversation(storeId: string, id: string) {
   return conversation;
 }
 
+/** The latest messages, oldest first, so the AI can follow "and that one?". */
+export async function recentMessages(storeId: string, conversationId: string, take: number) {
+  const rows = await db.message.findMany({
+    where: { storeId, conversationId },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: { role: true, content: true },
+  });
+  return rows
+    .reverse()
+    .map((m) => ({ role: m.role === "CUSTOMER" ? "customer" : "bot", text: m.content }) as const);
+}
+
 export async function createConversation(
   storeId: string,
   data: { visitorId: string; isTest: boolean },
@@ -65,7 +78,8 @@ export async function saveTurn(
         outcome: result.outcome,
         cards: json(result.reply.cards),
         trace: json(result.trace),
-        usedAi: false,
+        // True when the customer saw AI-written text (it passed the validator).
+        usedAi: result.trace.ai?.writing.status === "used",
         latencyMs: turn.latencyMs,
       },
       select: { id: true, createdAt: true },

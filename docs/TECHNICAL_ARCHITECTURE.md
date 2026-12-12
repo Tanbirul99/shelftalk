@@ -46,7 +46,7 @@ flowchart LR
 | UI | **Tailwind CSS + shadcn/ui**, lucide icons, Recharts (via shadcn charts) | Professional SaaS look with little custom CSS |
 | Validation | **Zod** (forms, API input, AI structured output) | One schema everywhere |
 | Auth | **Better Auth** (email + password, Prisma adapter) | Free, self-hosted, no external service |
-| AI | **OpenAI-compatible HTTP adapter** (via the `openai` SDK or Vercel AI SDK) | One adapter covers Groq, Gemini's OpenAI-compatible endpoint, OpenRouter, Ollama, OpenAI |
+| AI | **OpenAI-compatible HTTP adapter** (`src/core/llm`, plain `fetch`, no SDK) | One adapter covers Groq, Gemini's OpenAI-compatible endpoint, OpenRouter, Ollama, OpenAI |
 | Matching / FAQ search | **In-app** normalisation + aliases + BM25 + fuzzy score (`src/core/matching`) | Small catalogs; works with Bangla script; fully unit-testable |
 | Widget | **Vanilla TS loader** (esbuild → `public/widget.js`) + **iframe** chat page | Style isolation from host sites; domain restriction via CSP |
 | Tests | **Vitest** (unit/integration), **eval script** (golden conversations), **Playwright** (3–4 E2E tests, **run in GitHub Actions only** to spare the laptop) | Light locally, thorough in CI |
@@ -161,10 +161,10 @@ interface LlmProvider {
   generateJson<T>(system, messages, zodSchema): Promise<T>
   generateText(system, messages): Promise<string>
 }
-implementations: OpenAICompatibleProvider (Groq default), NoneProvider (rule-based)
+implementations: OpenAiCompatibleProvider (Groq default); no provider = rule-based
 ```
 - Configured by env (`AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`). Switching providers changes **config, not code**.
-- Timeout (10 s), one retry, then fallback to rule-based + templates.
+- Timeout (4 s per call, including one retry), then fallback to rule-based + templates.
 - **Daily AI call cap** (stored in the DB) protects the free quota. When it is reached, the bot silently uses rule-based mode.
 - At most **2 AI calls per message** (understand + phrase). Simple intents (delivery charge, stock) can skip the phrasing call.
 

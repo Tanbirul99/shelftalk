@@ -9,13 +9,18 @@ import type { Intent } from "@/core/nlu";
 
 export type TurnCheck = {
   say: string;
-  intent?: Intent;
+  /** More than one when different readings are equally right. */
+  intent?: Intent | Intent[];
   outcome?: Outcome;
   contains?: string[];
   notContains?: string[];
   /** Quoted cart total in paisa. */
   totalMinor?: number;
   card?: Card["type"];
+  /** Delivery charge on the delivery card, in paisa. */
+  deliveryMinor?: number;
+  /** Title of the FAQ or policy the answer comes from. */
+  source?: RegExp;
   /** At most this many product cards, each in stock and at or under maxPriceMinor. */
   picks?: { max: number; maxPriceMinor?: number };
   /** A product mention recorded as out-of-stock demand, by variant id. */
@@ -28,6 +33,8 @@ export type EvalCase = {
   scenario?: "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7" | "S8" | "S9";
   store: "deshi" | "greenleaf";
   title: string;
+  /** Language of the customer; guessed from the text when left out. */
+  lang?: "en" | "banglish" | "bn";
   turns: TurnCheck[];
 };
 

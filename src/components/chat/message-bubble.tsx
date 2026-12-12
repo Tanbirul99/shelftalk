@@ -7,6 +7,7 @@ export function MessageBubble({
   footer,
   selected,
   onSelect,
+  meta,
 }: {
   role: "customer" | "bot";
   children: ReactNode;
@@ -14,6 +15,8 @@ export function MessageBubble({
   /** Highlighted while its trace is shown in the "Why?" panel. */
   selected?: boolean;
   onSelect?: () => void;
+  /** Shown next to "Why?", e.g. who wrote the reply. */
+  meta?: ReactNode;
 }) {
   const isBot = role === "bot";
   return (
@@ -32,13 +35,16 @@ export function MessageBubble({
         </div>
         {footer}
         {isBot && onSelect && (
-          <button
-            type="button"
-            onClick={onSelect}
-            className="mt-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-          >
-            {selected ? "Showing why" : "Why?"}
-          </button>
+          <div className="mt-1 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onSelect}
+              className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            >
+              {selected ? "Showing why" : "Why?"}
+            </button>
+            {meta}
+          </div>
         )}
       </div>
     </div>

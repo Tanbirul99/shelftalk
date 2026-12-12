@@ -122,10 +122,10 @@ flowchart LR
 
 **Database:** `UsageCounter`.
 **Done when**
-- [ ] Switching Groq ↔ rule-based is config-only (`AI_PROVIDER`)
-- [ ] With Groq: intent accuracy ≥ 90% (English), ≥ 80% (Banglish); **0 unvalidated numbers shown**
-- [ ] S5 and S8 pass; the AI going down → template answers, no visible error
-- [ ] Eval report committed: `docs/eval/phase4-groq.md`
+- [x] Switching Groq ↔ rule-based is config-only (`AI_PROVIDER`)
+- [x] With Groq: intent accuracy ≥ 90% (English), ≥ 80% (Banglish); **0 unvalidated numbers shown**
+- [x] S5 and S8 pass; the AI going down → template answers, no visible error
+- [x] Eval report: `docs/eval/phase4-groq.md`
 
 **Commit:** `feat: provider-agnostic AI layer with grounding validator` · tag `v0.4.0`
 
