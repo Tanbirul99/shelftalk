@@ -1,0 +1,17 @@
+{
+  "_note": "Local-dev-only test accounts used for manual and E2E checks. Never real credentials.",
+  "owners": [
+    {
+      "name": "Rahim Test",
+      "email": "owner1@shelftalk.test",
+      "password": "demo-pass-1234",
+      "store": "Deshi Pantry"
+    },
+    {
+      "name": "Karim Test",
+      "email": "owner2@shelftalk.test",
+      "password": "demo-pass-5678",
+      "store": "Green Basket Test"
+    }
+  ]
+}
