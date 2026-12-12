@@ -50,6 +50,7 @@ Create the database first, e.g. `psql -U postgres -c "CREATE DATABASE shelftalk;
 | `npm run test:coverage` | Tests with the coverage gate (≥ 90% on pricing, delivery, districts, money) |
 | `npm run db:migrate` | Create/apply database migrations |
 | `npm run db:seed` | Build the Deshi Pantry and Green Leaf Organics demo stores (safe to re-run) |
+| `npm run eval` | Run the golden conversations through the rule-based engine and write `docs/eval/phase3-rule-based.md` (`-- --check` fails on a broken gate) |
 | `npm run db:studio` | Browse the database |
 
 ## Project structure

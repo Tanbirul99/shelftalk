@@ -53,6 +53,7 @@ export type StoreSpec = {
   prefix: string;
   name: string;
   phone: string;
+  whatsapp: string | null;
   categories: { key: string; name: string }[];
   products: ProductSpec[];
   offers: OfferSpec[];
@@ -71,6 +72,7 @@ export const DESHI_PANTRY: StoreSpec = {
   prefix: "dp",
   name: "Deshi Pantry",
   phone: "01700-000000",
+  whatsapp: "01700-000000",
   categories: [
     { key: "honey", name: "Honey & Sweeteners" },
     { key: "oils", name: "Ghee & Oils" },
@@ -89,16 +91,16 @@ export const DESHI_PANTRY: StoreSpec = {
       category: "honey",
       brand: "Deshi Pantry",
       aliases: ["modhu", "মধু", "sorisha fuler modhu", "সরিষা ফুলের মধু", "honey"],
-      tags: ["raw", "bestseller"],
+      tags: ["raw", "bestseller", "healthy", "breakfast"],
       description:
         "Raw honey collected from mustard fields in winter. Light colour, mild taste. May crystallise in cold weather — that is natural.",
       shelfLife: "24 months",
       featured: true,
-      defaultVariant: 2,
+      defaultVariant: 1,
       variants: [
-        ["250 g", 250, g, 150, 60],
-        ["500 g", 500, g, 280, 45],
-        ["1 kg", 1, kg, 520, 40],
+        ["250 g", 250, g, 280, 60],
+        ["500 g", 500, g, 520, 45],
+        ["1 kg", 1, kg, 980, 40],
       ],
       alternatives: ["lychee-honey", "blackseed-honey"],
     },
@@ -188,14 +190,16 @@ export const DESHI_PANTRY: StoreSpec = {
       variants: [
         ["500 ml", 500, ml, 160, 40],
         ["1 litre", 1, l, 300, 50],
-        ["5 litre", 5, l, 1400, 6],
+        ["5 litre", 5, l, 1400, 0],
       ],
+      alternatives: ["coconut-oil"],
     },
     {
       key: "coconut-oil",
       name: "Virgin Coconut Oil",
       category: "oils",
       aliases: ["narikel tel", "নারকেল তেল", "narkel tel"],
+      tags: ["healthy"],
       variants: [
         ["250 ml", 250, ml, 280, 18],
         ["500 ml", 500, ml, 520, 9],
@@ -238,6 +242,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Red Rice",
       category: "rice",
       aliases: ["lal chal", "লাল চাল", "brown rice"],
+      tags: ["healthy"],
       variants: [
         ["1 kg", 1, kg, 120, 40],
         ["5 kg", 5, kg, 580, 10],
@@ -248,6 +253,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Flattened Rice",
       category: "rice",
       aliases: ["chira", "চিড়া", "poha"],
+      tags: ["breakfast"],
       variants: [
         ["500 g", 500, g, 50, 60],
         ["1 kg", 1, kg, 95, 40],
@@ -293,6 +299,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Black Seed (Nigella)",
       category: "spices",
       aliases: ["kalojira", "কালোজিরা", "kalo jira", "nigella"],
+      tags: ["healthy"],
       variants: [
         ["100 g", 100, g, 70, 40],
         ["250 g", 250, g, 160, 25],
@@ -343,6 +350,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Premium Black Tea",
       category: "tea",
       aliases: ["cha pata", "চা পাতা", "cha", "চা", "tea"],
+      tags: ["breakfast"],
       variants: [
         ["200 g", 200, g, 120, 60],
         ["400 g", 400, g, 230, 30],
@@ -353,6 +361,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Green Tea",
       category: "tea",
       aliases: ["sobuj cha", "সবুজ চা", "green cha"],
+      tags: ["healthy"],
       variants: [["100 g", 100, g, 180, 25]],
     },
     {
@@ -378,6 +387,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Almonds",
       category: "dryfruits",
       aliases: ["kath badam", "কাঠ বাদাম", "badam", "বাদাম"],
+      tags: ["healthy", "breakfast"],
       variants: [
         ["250 g", 250, g, 420, 18],
         ["500 g", 500, g, 820, 8],
@@ -388,6 +398,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Medjool Dates",
       category: "dryfruits",
       aliases: ["khejur", "খেজুর", "dates"],
+      tags: ["healthy"],
       variants: [
         ["500 g", 500, g, 650, 25],
         ["1 kg", 1, kg, 1250, 12, 1400],
@@ -398,6 +409,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Raisins",
       category: "dryfruits",
       aliases: ["kishmish", "কিসমিস"],
+      tags: ["healthy", "breakfast"],
       variants: [["250 g", 250, g, 160, 30]],
     },
     // Snacks
@@ -406,6 +418,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Chanachur Mix",
       category: "snacks",
       aliases: ["chanachur", "চানাচুর"],
+      tags: ["snack"],
       variants: [
         ["200 g", 200, g, 60, 80],
         ["400 g", 400, g, 110, 40],
@@ -423,6 +436,7 @@ export const DESHI_PANTRY: StoreSpec = {
       name: "Puffed Rice",
       category: "snacks",
       aliases: ["muri", "মুড়ি"],
+      tags: ["breakfast", "snack"],
       variants: [
         ["500 g", 500, g, 50, 70],
         ["1 kg", 1, kg, 90, 40],
@@ -452,8 +466,8 @@ export const DESHI_PANTRY: StoreSpec = {
       key: "breakfast-combo",
       name: "Honey + ghee combo",
       type: "BUNDLE",
-      bundlePriceTaka: 1800,
-      conditions: "One combo price per set of 1 kg honey and 1 kg ghee.",
+      bundlePriceTaka: 2200,
+      conditions: "One combo price per set of 1 kg mustard flower honey and 1 kg cow ghee.",
       targets: [
         { scope: "VARIANT", target: "mustard-honey/1 kg", quantity: 1 },
         { scope: "VARIANT", target: "cow-ghee/1 kg", quantity: 1 },
@@ -483,7 +497,7 @@ export const DESHI_PANTRY: StoreSpec = {
     {
       title: "Do you deliver outside Dhaka?",
       content:
-        "Yes, we deliver to all 64 districts. Outside Dhaka takes 3–5 days and costs ৳130 (free from ৳5,000).",
+        "Yes, we deliver to all 64 districts. Outside Dhaka takes 2–5 days and costs ৳130 (free from ৳5,000).",
       alt: ["Dhakar baire delivery den?", "ঢাকার বাইরে ডেলিভারি দেন?", "Chittagong e pathaben?"],
     },
     {
@@ -562,7 +576,7 @@ export const DESHI_PANTRY: StoreSpec = {
       type: "DELIVERY",
       title: "Delivery",
       content:
-        "Inside Dhaka: ৳70, 1–2 days, free from ৳3,000.\nDhaka suburbs (Gazipur, Narayanganj, Munshiganj, Manikganj, Narsingdi): ৳100, 2–3 days.\nRest of Bangladesh: ৳130, 3–5 days, free from ৳5,000.\n\nWe confirm every order by phone before dispatch.",
+        "Inside Dhaka: ৳70, 1–2 days, free from ৳3,000.\nDhaka suburbs (Gazipur, Narayanganj, Munshiganj, Manikganj, Narsingdi): ৳100, 2–3 days.\nRest of Bangladesh: ৳130, 2–5 days, free from ৳5,000.\n\nWe confirm every order by phone before dispatch.",
     },
     {
       type: "PAYMENT",
@@ -590,6 +604,7 @@ export const GREEN_LEAF: StoreSpec = {
   prefix: "gl",
   name: "Green Leaf Organics",
   phone: "01800-000000",
+  whatsapp: null,
   categories: [
     { key: "staples", name: "Organic Staples" },
     { key: "oils", name: "Oils & Ghee" },

@@ -219,6 +219,8 @@ erDiagram
 - `isTest = true` for playground chats (excluded from analytics).
 - Status is updated after each bot turn: escalation → ESCALATED; fallback/not-found as the last turn → UNRESOLVED; otherwise ANSWERED.
 
+**Conversation (also):** `language` (en/bn, last detected), `state` JSON = the engine's memory (`focusProductIds`, `focusVariantId`, `lastQuantity`, `district`, `language`, `pendingChoice`, `pendingIntent`, `failedTurns`, `escalated`…); unknown/missing fields fall back to defaults when read. Playground visitor ids are `playground:{userId}`.
+
 **Message:** `role` CUSTOMER / BOT. `outcome` ANSWERED / CLARIFY / NOT_FOUND / FALLBACK / ESCALATION / REFUSED. `trace` JSON powers the "Why?" panel. `usedAi` shows whether AI or a template produced the text.
 
 **ProductMention:** written when the engine matches/recommends products. `wasInStock = false` rows produce the **out-of-stock demand** report. `productName` is a snapshot.
@@ -255,7 +257,7 @@ StoreMember (one owner), Inventory (stock is on the variant), separate Discount/
 
 ## 6. Seed data
 `npm run db:seed` (`prisma/seed.ts`, data in `prisma/seed/data.ts`). Re-runnable: it replaces only the two seed stores' content and never touches other users. Every row passes the same Zod schemas as the dashboard.
-- **Deshi Pantry** (fictional, main demo): 8 categories, 31 products / 63 variants (honey, molasses, ghee, oils, rice, spices, lentils, tea, dry fruits, snacks), out-of-stock and low-stock items, one draft, Bangla/Banglish aliases, alternatives for out-of-stock items. 5 offers: honey bulk tier (3+ → 10%, 6+ → 15%), ghee 5%, honey + ghee combo ৳1,800, one scheduled, one expired (dates relative to the seed day). 3 delivery zones (Inside Dhaka ৳70 · Dhaka Suburbs ৳100 · Outside Dhaka ৳130 default, COD), 12 FAQs, 5 policy pages (order tracking left missing on purpose).
+- **Deshi Pantry** (fictional, main demo): 8 categories, 31 products / 63 variants (honey, molasses, ghee, oils, rice, spices, lentils, tea, dry fruits, snacks), out-of-stock and low-stock items, one draft, Bangla/Banglish aliases, alternatives for out-of-stock items. 5 offers: honey bulk tier (3+ → 10%, 6+ → 15%), ghee 5%, honey + ghee combo ৳2,200 (1 kg + 1 kg), one scheduled, one expired (dates relative to the seed day). 3 delivery zones (Inside Dhaka ৳70 · Dhaka Suburbs ৳100 · Outside Dhaka ৳130, 2–5 days, default, COD), 12 FAQs, 5 policy pages (order tracking left missing on purpose).
 - **Green Leaf Organics** (second store): 6 products with overlapping names, 1 offer, Dhaka-only delivery (no default zone), 3 FAQs, 1 policy.
 - **Owner accounts** `demo@shelftalk.test` and `greenleaf@shelftalk.test`; passwords live in `tests/fixtures/test-accounts.json` (local test values only).
 - IDs are deterministic (`dp-prod-mustard-honey`, `dp-var-mustard-honey-1kg`, `dp-offer-honey-bulk`, …) so tests and demo links stay stable.

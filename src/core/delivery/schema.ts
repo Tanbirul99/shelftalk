@@ -56,7 +56,7 @@ export const BANGLADESH_PRESET: ZoneData[] = [
     districts: [],
     chargeMinor: 13000,
     freeAboveMinor: 500000,
-    minDays: 3,
+    minDays: 2,
     maxDays: 5,
     cod: true,
     isDefault: true,

@@ -137,9 +137,11 @@ flowchart TD
 **Why not let the AI call tools itself?** Tool-calling works well with large models but is unreliable with small or free models, and it is hard to guarantee correctness. Here the code controls the flow, so every number is traceable and the bot works even with no AI.
 
 ### 5.2 Conversation state (stored as JSON on the conversation)
-`{ focusProductIds, focusVariantId, lastQuantity, district, language, pendingChoice: [{id,label}], failedTurns }`
+`{ focusProductIds, focusVariantId, lastQuantity, district, language, pendingChoice: [{id,label,kind}], pendingIntent, pendingQuantity, pendingSize, lastIntent, failedTurns, escalated }` (type in `src/core/engine/types.ts`)
 - A size or quantity without a product → apply it to the focused products.
 - A reply like "2" or "the second one" → pick from `pendingChoice`.
+- An answer to a clarifying question ("which size?") continues that question with the remembered quantity.
+- A short follow-up keeps the last question type ("honey price?" → "and ghee?" is still a price question); a delivery question reuses the last district.
 - Only the **last 6 messages** go to the AI, which keeps prompts small (free-tier friendly).
 
 ### 5.3 Deterministic services (`src/core`)
@@ -149,9 +151,9 @@ flowchart TD
 | **pricing** | Check every active offer that matches (percent, bulk tier, bundle); compute the line price under each; **pick the lowest**; record why the others didn't apply; output calculation lines + conditions. Rules (implemented in `src/core/pricing`, ~99% covered): no stacking: each line gets its single best PERCENT/BULK_TIER offer; bulk tiers count quantity across **all** lines the offer covers; a bundle replaces item offers on the units it uses, and the engine compares "no bundle" with each complete bundle and keeps the lowest total; percentages are basis points, rounded half-up per line; ties go to the offer listed first; validity is checked in Asia/Dhaka time with an inclusive end day. Example S2: 3 × ৳520 honey with 10% off 3+ = ৳1,404 |
 | **delivery** | District (en/bn names + spelling variants, e.g. Chittagong/Chattogram/চট্টগ্রাম) → zone → charge, days, COD, free threshold |
 | **stock** | in stock / low stock / out of stock / not tracked |
-| **matching** | Normalise → aliases → BM25 + trigram similarity; ≥ 0.75 match, 0.45–0.75 ask, < 0.45 not found |
+| **matching** | Normalise (NFKC, Bangla digits) → Banglish/Bangla synonym groups + store aliases → IDF-weighted word match over name/aliases (brand at 0.3) with typo (Damerau ≤ 1–2) and prefix credit; ≥ 0.75 match, 0.45–0.75 ask, < 0.45 not found. A query whose words mostly name nothing in the store is "not found" (closest products shown). Index cached per store + `contentVersion` |
 | **recommend** | Filter in-stock, ≤ budget, tag match; rank; max 3 |
-| **faq** | BM25 over question + alternative phrasings + answer; policy pages by type |
+| **faq** | IDF-weighted F1 against the title and each alternative phrasing (best one wins); ≥ 0.75 answers directly, 0.5–0.75 only when no other rule fits; policy pages by type, summarised from the opening paragraphs |
 
 ### 5.4 AI layer
 ```text

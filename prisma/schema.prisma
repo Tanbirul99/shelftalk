@@ -114,6 +114,9 @@ model Store {
   offerItems       OfferItem[]
   deliveryZones    DeliveryZone[]
   knowledgeEntries KnowledgeEntry[]
+  conversations    Conversation[]
+  messages         Message[]
+  productMentions  ProductMention[]
 
   @@map("store")
 }
@@ -178,6 +181,7 @@ model Product {
   alternatives  ProductAlternative[] @relation("ProductAlternatives")
   alternativeOf ProductAlternative[] @relation("AlternativeProduct")
   offerItems    OfferItem[]
+  mentions      ProductMention[]
 
   @@index([storeId, status])
   @@index([storeId, categoryId])
@@ -185,26 +189,27 @@ model Product {
 }
 
 model ProductVariant {
-  id             String      @id @default(cuid())
+  id             String           @id @default(cuid())
   storeId        String
-  store          Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store          Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
   productId      String
-  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product        Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
   /// Display name, e.g. "500 g".
-  name           String      @db.VarChar(60)
-  sku            String      @db.VarChar(60)
+  name           String           @db.VarChar(60)
+  sku            String           @db.VarChar(60)
   sizeValue      Float?
   sizeUnit       SizeUnit?
   priceMinor     Int
   compareAtMinor Int?
-  stockQty       Int         @default(0)
-  trackStock     Boolean     @default(true)
-  lowStockAt     Int         @default(5)
-  isDefault      Boolean     @default(false)
-  sortOrder      Int         @default(0)
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  stockQty       Int              @default(0)
+  trackStock     Boolean          @default(true)
+  lowStockAt     Int              @default(5)
+  isDefault      Boolean          @default(false)
+  sortOrder      Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
   offerItems     OfferItem[]
+  mentions       ProductMention[]
 
   @@unique([storeId, sku])
   @@index([productId])
@@ -347,4 +352,103 @@ model KnowledgeEntry {
 
   @@index([storeId, kind, published])
   @@map("knowledge_entry")
+}
+
+// ─── Conversations (Phase 3) ─────────────────────────────────────────────────
+
+enum ConversationStatus {
+  OPEN
+  ANSWERED
+  UNRESOLVED
+  ESCALATED
+  CLOSED
+}
+
+enum MessageRole {
+  CUSTOMER
+  BOT
+}
+
+enum MessageOutcome {
+  ANSWERED
+  CLARIFY
+  NOT_FOUND
+  FALLBACK
+  ESCALATION
+  REFUSED
+}
+
+model Conversation {
+  id            String             @id @default(cuid())
+  storeId       String
+  store         Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// Anonymous widget visitor id, or "playground:{userId}" for dashboard tests.
+  visitorId     String             @db.VarChar(64)
+  status        ConversationStatus @default(OPEN)
+  /// Engine memory (focus products, pending choice, district, failed turns…).
+  state         Json               @default("{}")
+  /// Playground chats are excluded from analytics.
+  isTest        Boolean            @default(false)
+  language      String             @default("en") @db.VarChar(5)
+  messageCount  Int                @default(0)
+  lastMessageAt DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  messages Message[]
+
+  @@index([storeId, lastMessageAt(sort: Desc)])
+  @@index([storeId, status])
+  @@index([storeId, visitorId])
+  @@map("conversation")
+}
+
+model Message {
+  id             String          @id @default(cuid())
+  storeId        String
+  store          Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String
+  intent         String?         @db.VarChar(32)
+  outcome        MessageOutcome?
+  /// Product / price / delivery / choice / contact cards shown under the reply.
+  cards          Json?
+  /// Why the bot answered this way (Playground "Why?" panel).
+  trace          Json?
+  usedAi         Boolean         @default(false)
+  latencyMs      Int?
+  /// 1 = helpful, -1 = not helpful.
+  feedback       Int?            @db.SmallInt
+  createdAt      DateTime        @default(now())
+
+  mentions ProductMention[]
+
+  @@index([conversationId, createdAt])
+  @@index([storeId, createdAt])
+  @@index([storeId, intent])
+  @@map("message")
+}
+
+model ProductMention {
+  id          String          @id @default(cuid())
+  storeId     String
+  store       Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messageId   String
+  message     Message         @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  /// Name at the time, so reports survive product deletes.
+  productName String          @db.VarChar(120)
+  /// false = out-of-stock demand.
+  wasInStock  Boolean
+  createdAt   DateTime        @default(now())
+
+  @@index([storeId, createdAt])
+  @@index([storeId, productId])
+  @@index([messageId])
+  @@map("product_mention")
 }

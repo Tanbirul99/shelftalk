@@ -7,8 +7,8 @@
 | Item | Status |
 |---|---|
 | Plan | ✅ **v2 (portfolio edition) complete.** Lighter scope, laptop-friendly |
-| Code | ✅ **Phase 1** committed (tag v0.1.0). ✅ **Phase 2 (store data & business engine) done and verified** on 2026-12-12: lint, format, typecheck, 99 tests (incl. real-DB tenant isolation), coverage 99.5% lines / 94% branches, production build, seed, browser checks |
-| Next action | Owner approves → local commit + tag v0.2.0 (no push) → Phase 3 on the owner's go-ahead. First GitHub push at the end of Phase 3 |
+| Code | ✅ Phases 1–3 committed locally (v0.1.0, v0.2.0, v0.3.0). ✅ **Phase 3 (answer engine without AI) done and verified** on 2026-12-12: lint, format, typecheck, 154 tests (incl. real-DB assistant persistence), eval 66/66 cases, production build, Playground browser check (S1–S8, choice chips, Bangla, desktop + narrow) |
+| Next action | **First GitHub push (ask the owner first)** → Phase 4 on the owner's go-ahead |
 
 ## Dev machine (checked 2026-12-12)
 12 GB RAM · Intel i5-8265U (4 cores) · Intel UHD 620 (no dedicated GPU) · Node 24 · npm 11 · Git · **PostgreSQL 18 running natively**. No Docker, no Ollama, no pnpm, and none are needed.
@@ -17,8 +17,8 @@
 | # | Phase | Status | Tag |
 |---|---|---|---|
 | 1 | Foundation (Next.js, auth, onboarding, dashboard shell, CI) | ✅ Done | v0.1.0 |
-| 2 | Store data & business engine (catalog, offers, delivery, KB, pricing tests) | ✅ Done (not yet committed) | v0.2.0 |
-| 3 | Answer engine without AI + Playground + eval | ⬜ | v0.3.0 |
+| 2 | Store data & business engine (catalog, offers, delivery, KB, pricing tests) | ✅ Done | v0.2.0 |
+| 3 | Answer engine without AI + Playground + eval | ✅ Done | v0.3.0 |
 | 4 | AI layer (Groq, validator, memory) | ⬜ | v0.4.0 |
 | 5 | Embeddable chat widget + `/demo` storefront | ⬜ | v0.5.0 |
 | 6 | Conversations, analytics, deploy & showcase | ⬜ | v1.0.0 |
@@ -53,6 +53,8 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 | 2026-12-12 | **v2 plan:** portfolio-first, 6 phases, laptop-friendly stack |
 | 2026-12-12 | Phase 1 committed (v0.1.0) |
 | 2026-12-12 | Phase 2 built: catalog, offers, delivery zones, knowledge base, pricing/delivery engines, seed |
+| 2026-12-12 | Phase 2 committed (v0.2.0) |
+| 2026-12-12 | Phase 3 built: matching, rule-based NLU, answer engine, templates (en/bn), conversations tables, Playground with "Why?" panel, eval (66 cases) |
 
 ## Phase 1 notes
 - **Session reads under Cache Components:** `src/server/dal.ts` wraps the session + store lookup in `'use cache: private'` (browser-only cache, never on the server), as the bundled Next.js guide recommends. Without it, Next's instant-navigation validation flagged the DB lookup on every dashboard page. Server Actions use the uncached `requireUserForAction()`.
@@ -66,3 +68,13 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 - **Tenant safety:** every repository function takes `storeId`; IDs sent by the browser (categories, products, variants, offer targets, alternatives) are checked with `assertOwned` before writes. `tests/integration/tenant-isolation.test.ts` proves one store can't read or change another's data.
 - **Product search** matches name, brand, SKU and partial aliases (`মধু` finds "কালোজিরা মধু"), via one parameterised SQL query for the alias array.
 - **Dev tip:** after a Prisma schema change, run `npx prisma generate` **and** restart `npm run dev` (the dev server caches the client).
+
+## Phase 3 notes
+- **Done-when check:** S1, S2, S3, S4, S6, S7, S9 pass in rule-based mode (S5 and S8 pass too) · intent accuracy 100% on 66 golden cases (gate ≥ 75%) and 82/82 number checks · an ambiguous question ("honey 3 ta koto") returns clarifying chips · report in `docs/eval/phase3-rule-based.md`, and CI runs `npm run eval -- --check`.
+- **Honest caveat:** the golden cases were written while the engine was built, so 100% means "no regressions", not "understands any phrasing". Phase 4 grows the set to 100+ cases with new phrasings.
+- **Pipeline (all pure `src/core`):** `text` (normalise, Bangla digits, typo distance) → `nlu` (intent rules + entities: sizes, quantities like "3 ta"/"৩টি", budgets, districts, choices) → `matching` (IDF-weighted word match with aliases, Banglish/Bangla synonyms and typo tolerance; ≥ 0.75 match, 0.45–0.75 suggest) → `engine` (conversation memory + handlers using the Phase 2 pricing/delivery engines) → `templates` (English, or Bangla when the customer writes in Bangla script).
+- **Same answers everywhere:** the engine takes a `StoreSnapshot`. The server builds it from the DB (ACTIVE products, active offers, published knowledge; cached per store and `contentVersion`); the eval and tests build it from the seed specs in memory (`prisma/seed/build.ts`, also used by the seed script).
+- **Conversations:** `Conversation` (state JSON, status, `isTest`), `Message` (cards, trace, latency, `usedAi`), `ProductMention` (`wasInStock = false` = out-of-stock demand). Playground chats are saved with `isTest = true`.
+- **Escalation (E9):** complaint/refund/"not received" words or asking for a person → contact buttons and `ESCALATED`; two failed answers in a row → offer the store team.
+- **Plan deviation:** golden cases are typed TypeScript (`tests/eval/cases.ts`) instead of YAML, so no YAML dependency and the compiler checks every case.
+- **Seed changes for the scenarios:** Mustard Flower Honey 250 g ৳280 / 500 g ৳520 / 1 kg ৳980; 5 L mustard oil out of stock (alternative: coconut oil); Outside Dhaka 2–5 days; honey + ghee combo ৳2,200; more `healthy`/`breakfast` tags; WhatsApp number on Deshi Pantry.
