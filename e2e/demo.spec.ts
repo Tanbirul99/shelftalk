@@ -87,7 +87,8 @@ test("fills the screen on a phone", async ({ browser }) => {
   const w = widget(page, BOT);
   await w.launcher.tap();
   await expect(w.input).toBeVisible();
-  expect(await w.panel.boundingBox()).toEqual({ x: 0, y: 0, width: 375, height: 667 });
+  // Wait for the panel to finish sliding in.
+  await expect.poll(() => w.panel.boundingBox()).toEqual({ x: 0, y: 0, width: 375, height: 667 });
 
   await w.ask("Do you have honey?");
   await expect(w.chat.getByRole("list", { name: "Products" })).toBeVisible();
