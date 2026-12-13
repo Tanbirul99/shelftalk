@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { BookOpen, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -22,8 +23,15 @@ import { Textarea } from "@/components/ui/textarea";
 import type { KnowledgeItem } from "@/server/repositories/knowledge";
 import { deleteKnowledgeAction, saveFaqAction, setPublishedAction } from "./actions";
 
-export function FaqManager({ faqs }: { faqs: KnowledgeItem[] }) {
-  const [editing, setEditing] = useState<KnowledgeItem | "new" | null>(null);
+export function FaqManager({ faqs, question }: { faqs: KnowledgeItem[]; question: string }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState<KnowledgeItem | "new" | null>(question ? "new" : null);
+
+  function close() {
+    setEditing(null);
+    // Drop the question from the address, so "Add FAQ" starts empty next time.
+    if (question) router.replace("/app/knowledge");
+  }
 
   return (
     <div className="space-y-4">
@@ -84,13 +92,14 @@ export function FaqManager({ faqs }: { faqs: KnowledgeItem[] }) {
           </ul>
         </>
       )}
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent className="sm:max-w-lg">
           {editing !== null && (
             <FaqForm
               key={editing === "new" ? "new" : editing.id}
               faq={editing === "new" ? null : editing}
-              onDone={() => setEditing(null)}
+              question={question}
+              onDone={close}
             />
           )}
         </DialogContent>
@@ -126,10 +135,18 @@ export function PublishToggle({
   );
 }
 
-function FaqForm({ faq, onDone }: { faq: KnowledgeItem | null; onDone: () => void }) {
+function FaqForm({
+  faq,
+  question,
+  onDone,
+}: {
+  faq: KnowledgeItem | null;
+  question: string;
+  onDone: () => void;
+}) {
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [title, setTitle] = useState(faq?.title ?? "");
+  const [title, setTitle] = useState(faq?.title ?? question);
   const [content, setContent] = useState(faq?.content ?? "");
   const [alts, setAlts] = useState<string[]>(
     faq?.altQuestions.length ? [...faq.altQuestions] : [""],

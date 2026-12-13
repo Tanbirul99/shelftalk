@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { publicCards, quickReplies, type WidgetReply } from "@/core/widget/reply";
 import { handleMessage, MAX_MESSAGE_LENGTH } from "@/server/assistant/handle-message";
+import { isDemoMode } from "@/server/demo-mode";
 import { checkChatLimits, clientIp, tidyCounters } from "@/server/rate-limit";
 import { findStoreByKey } from "@/server/repositories/stores";
 import { readWidgetPost, widgetError } from "@/server/widget";
@@ -36,7 +37,8 @@ export async function POST(request: Request) {
       storeId: store.id,
       conversationId,
       visitorId,
-      isTest: false,
+      // Everybody can open the demo's dashboard: one visitor's chat is not for the next one.
+      isTest: isDemoMode(),
       text,
       restartIfGone: true,
     });

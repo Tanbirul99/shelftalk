@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Calculator, Languages, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { isDemoMode } from "@/server/demo-mode";
 
 const FEATURES = [
   {
@@ -22,17 +23,26 @@ const FEATURES = [
 ];
 
 export default function HomePage() {
+  const demo = isDemoMode();
   return (
     <div className="flex min-h-svh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
         <nav className="flex items-center gap-2">
-          <Button asChild variant="ghost">
-            <Link href="/login">Log in</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/register">Get started</Link>
-          </Button>
+          {demo ? (
+            <Button asChild>
+              <Link href="/login">Open the dashboard</Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Get started</Link>
+              </Button>
+            </>
+          )}
         </nav>
       </header>
 
@@ -53,7 +63,11 @@ export default function HomePage() {
             <a href="/demo">Try the demo shop</a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/register">Create a store</Link>
+            {demo ? (
+              <Link href="/login">See the owner&apos;s dashboard</Link>
+            ) : (
+              <Link href="/register">Create a store</Link>
+            )}
           </Button>
         </div>
 

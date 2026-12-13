@@ -1,10 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 import type { Card, Outcome, Trace } from "@/core/engine/types";
 import type { ActionResult } from "@/server/action-result";
 import { handleMessage, MAX_MESSAGE_LENGTH } from "@/server/assistant/handle-message";
 import { requireStoreForAction } from "@/server/dal";
+import { isDemoMode } from "@/server/demo-mode";
+import { checkChatLimits, clientIp } from "@/server/rate-limit";
 import { NotFoundError } from "@/server/repositories/tenant";
 
 const inputSchema = z.object({
@@ -31,6 +34,14 @@ export async function sendPlaygroundMessage(
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success)
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid message" };
+
+  // Anybody can open the public demo, so its Playground has the widget's limits.
+  if (isDemoMode()) {
+    const ip = clientIp(await headers());
+    const limit = await checkChatLimits({ storeId: store.id, visitorId: `playground:${ip}`, ip });
+    if (limit !== "ok")
+      return { ok: false, error: "That's a lot of messages. Please try again in a minute." };
+  }
 
   try {
     const handled = await handleMessage({

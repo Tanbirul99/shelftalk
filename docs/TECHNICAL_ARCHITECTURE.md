@@ -221,7 +221,7 @@ sequenceDiagram
 | Cost/abuse | Rate limits, message length limit, daily AI cap |
 | Secrets | `.env` only (git-ignored); `.env.example` with placeholders; AI key never sent to the browser |
 | Auth | Hashed passwords (Better Auth), HTTP-only cookies, login rate limit |
-| Demo safety | Demo account is **read-only** (blocked server-side), fictional data only |
+| Demo safety | `DEMO_MODE`: every store change refused in `storeAction()`, login API reduced to demo sign-in and sign-out, no shared password, visitors' chats kept apart, fictional data only |
 | Input | Zod validation on every server action and API route |
 
 ---

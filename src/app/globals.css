@@ -65,10 +65,10 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.52 0 0); /* AA on white and on muted */
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.52 0.22 27.3); /* AA on white and on its own 10% tint */
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.696 0.17 162.48);
@@ -87,8 +87,8 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.696 0.17 162.48);
   /* ShelfTalk semantic tokens */
-  --success: oklch(0.527 0.154 150.069); /* green-700, AA on white */
-  --warning: oklch(0.554 0.135 66.442); /* yellow-700, AA on white */
+  --success: oklch(0.48 0.135 150.069); /* AA on white and on its own 10% tint */
+  --warning: oklch(0.5 0.12 66.442); /* AA on white and on its own 15% tint */
   --info: oklch(0.546 0.245 262.881); /* blue-600 */
   --offer: oklch(0.666 0.179 58.318); /* amber-600 */
   --link: oklch(0.508 0.118 165.612); /* emerald-700, AA on white */

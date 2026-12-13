@@ -20,11 +20,11 @@
 1. Create a database (one time), e.g. `shelftalk`, in PostgreSQL (pgAdmin or `psql`).
 2. Copy `.env.example` → `.env` and fill in `DATABASE_URL` (your own Postgres password stays only in `.env`, which git ignores).
 3. Optional AI: create a free Groq API key at console.groq.com and put it in `.env`. Without it, the bot runs in rule-based mode.
-4. `npm install` → `npx prisma migrate dev` → `npm run db:seed` → `npm run dev`.
+4. `npm install` → `npm run db:deploy` → `npm run db:seed` → `npm run dev`.
 
 **Keeping the laptop light:** Playwright E2E tests run in GitHub Actions, not locally. The Next.js dev server uses roughly 1–1.5 GB RAM, and Postgres a few hundred MB.
 
-### Planned `.env.example`
+### Settings (`.env.example`)
 ```dotenv
 DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/shelftalk"
 BETTER_AUTH_SECRET="run: npx @better-auth/cli secret  (or any random 32+ chars)"
@@ -53,11 +53,49 @@ DEMO_MODE="false"                          # true on the public demo: read-only 
 
 **Safety nets:** the daily AI cap (`AI_DAILY_LIMIT`) plus rule-based mode mean the demo **never breaks**. It just answers more plainly when the free AI quota runs out. Only fictional demo data is sent to free AI APIs.
 
-## 4. Deploying the demo (Phase 6)
-1. Create a Neon project → copy its connection string.
-2. Import the GitHub repo into Vercel → set env vars (`DATABASE_URL`, auth secret, `APP_URL`, AI vars, `DEMO_MODE=true`).
-3. Run `prisma migrate deploy` + seed against Neon (from the laptop, once).
-4. Visit `https://<project>.vercel.app/demo`.
+## 4. Deploying the demo, step by step
+
+You need a GitHub account with this repository, and free accounts at [Neon](https://neon.com) and [Vercel](https://vercel.com). Passwords, connection strings and keys belong only in Vercel's settings and in your own terminal, never in a file in this repository, an issue or a chat.
+
+**1. Database (Neon).** Create a project: PostgreSQL 17 or newer, region *AWS Asia Pacific (Singapore)*. Under *Connect*, copy two connection strings: with *Connection pooling* on (for the app) and off (for step 2).
+
+**2. Tables and demo data, once, from your computer.** In PowerShell, in the project folder, with the string **without** pooling. `$env:` values last until you close the window; your `.env` stays as it is.
+
+```powershell
+$env:DATABASE_URL = "paste the connection string here"
+$env:APP_URL = "https://YOUR-PROJECT.vercel.app"
+npm run db:deploy
+npm run db:seed
+```
+
+Close that window afterwards. The seed sees that the database isn't on your computer and gives the demo accounts random passwords.
+
+**3. App (Vercel).** *Add New → Project*, import the repository, and choose the project name (it becomes `YOUR-PROJECT.vercel.app`). Before the first deployment, add these environment variables:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | the connection string **with** pooling |
+| `BETTER_AUTH_SECRET` | a new random string, not the one from your `.env`: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+| `BETTER_AUTH_URL` and `APP_URL` | `https://YOUR-PROJECT.vercel.app` |
+| `DEMO_MODE` | `true` |
+| `AI_PROVIDER` | `openai_compatible` (or `none` to start without AI) |
+| `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`, `AI_DAILY_LIMIT` | as in `.env.example`, with your Groq key |
+
+`vercel.json` runs the app in Singapore, next to the database.
+
+**4. Check it.**
+- `/demo`: the chat answers "3 packs of 500g mustard honey, how much?" with ৳1,404
+- `/login`: one click opens the dashboard; saving something is refused
+- Analytics shows 60 conversations
+- The same on a phone
+
+**Good to know**
+- A new version is deployed on every push to `main`. After a push with a new migration, run `npm run db:deploy` as in step 2.
+- Changing an environment variable needs a new deployment (`DEMO_MODE` is also read while building).
+- Offers in the demo data have dates counted from the day of seeding. Repeat step 2 every few weeks to refresh them.
+- To take the demo offline, delete or pause the project in Vercel.
+
+**A normal installation** (your own store, not a showcase) works the same way without `DEMO_MODE` and without the seed: open `/register`.
 
 ## 5. If a client ever wants it (not part of this project)
 Vercel Pro or a VPS (commercial use) + paid Postgres + the client's own AI key (they pay their provider directly). Cost per message ≈ ≤ 2 AI calls × ~1.5–2k tokens; ShelfTalk records latency and AI-vs-template use per message, so real usage can be measured.

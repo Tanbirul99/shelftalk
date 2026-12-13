@@ -41,3 +41,24 @@ export function formatDhakaDate(instant: Date): string {
     timeZone: "Asia/Dhaka",
   }).format(instant);
 }
+
+/** "31 Dec, 4:05 pm" */
+export function formatDhakaDateTime(instant: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Dhaka",
+  }).format(instant);
+}
+
+/** Calendar day "2026-12-31" → "31 Dec" (no time zone involved). */
+export function formatDay(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}

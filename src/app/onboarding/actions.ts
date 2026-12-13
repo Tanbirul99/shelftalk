@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createStoreSchema } from "@/core/store/schema";
 import { requireUserForAction } from "@/server/dal";
+import { isDemoMode, READ_ONLY_MESSAGE } from "@/server/demo-mode";
 import { createStoreForOwner, findStoreByOwner } from "@/server/repositories/stores";
 
 export type CreateStoreState = {
@@ -17,6 +18,8 @@ export async function createStore(
 ): Promise<CreateStoreState> {
   // Re-check the session inside the action: never trust the client.
   const user = await requireUserForAction();
+
+  if (isDemoMode()) return { formError: READ_ONLY_MESSAGE };
 
   const values = {
     name: String(formData.get("name") ?? ""),

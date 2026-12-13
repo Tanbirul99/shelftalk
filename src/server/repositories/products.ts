@@ -5,6 +5,7 @@ import {
   assertOwned,
   bumpContentVersion,
   isUniqueViolation,
+  literal,
   NotFoundError,
   RuleError,
 } from "./tenant";
@@ -38,16 +39,17 @@ export async function listProducts(storeId: string, filter: ProductListFilter = 
   if (q) {
     // Prisma can only match whole array elements, so find partial alias matches
     // ("মধু" inside "কালোজিরা মধু") with a parameterised query.
-    const pattern = `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%`; // escape LIKE wildcards
+    const text = literal(q);
+    const pattern = `%${text}%`;
     const aliasHits = await db.$queryRaw<{ id: string }[]>`
       SELECT p."id" FROM "product" p
       WHERE p."storeId" = ${storeId}
         AND EXISTS (SELECT 1 FROM unnest(p."aliases") AS a WHERE a ILIKE ${pattern})`;
     where.OR = [
-      { name: { contains: q, mode: "insensitive" } },
-      { brand: { contains: q, mode: "insensitive" } },
+      { name: { contains: text, mode: "insensitive" } },
+      { brand: { contains: text, mode: "insensitive" } },
       { id: { in: aliasHits.map((h) => h.id) } },
-      { variants: { some: { sku: { contains: q, mode: "insensitive" } } } },
+      { variants: { some: { sku: { contains: text, mode: "insensitive" } } } },
     ];
   }
   return db.product.findMany({

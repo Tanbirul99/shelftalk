@@ -2,7 +2,7 @@ import "dotenv/config";
 import { randomBytes } from "node:crypto";
 import type { Server } from "node:http";
 import { expect, test } from "@playwright/test";
-import { expectAccessible, query, startShopSite, widget } from "./helpers";
+import { expectAccessible, query, registerOwner, startShopSite, widget } from "./helpers";
 
 /** A new shop owner sets up the widget and puts it on their own website. */
 const run = randomBytes(5).toString("hex");
@@ -15,14 +15,7 @@ test.afterAll(async () => {
 });
 
 test("the snippet works on an allowed website and nowhere else", async ({ page }) => {
-  await page.goto("/register");
-  await page.getByLabel("Your name").fill("E2E Owner");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(randomBytes(12).toString("base64url"));
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByLabel("Store name").fill("Corner Shop");
-  await page.getByRole("button", { name: "Create store" }).click();
-  await expect(page).toHaveURL(/\/app$/);
+  await registerOwner(page, email, "Corner Shop");
 
   await page.goto("/app/widget");
   const name = page.getByLabel("Assistant name");

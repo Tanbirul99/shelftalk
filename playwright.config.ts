@@ -6,7 +6,18 @@ import { defineConfig, devices } from "@playwright/test";
  * On Windows they use the installed Edge, so there is no browser to download.
  */
 const PORT = 3100;
+const DEMO_PORT = 3101;
 const origin = `http://localhost:${PORT}`;
+
+function server(port: number, env: Record<string, string> = {}) {
+  const url = `http://localhost:${port}`;
+  return {
+    command: `npx next start -p ${port}`,
+    url: `${url}/login`,
+    timeout: 120_000,
+    env: { APP_URL: url, BETTER_AUTH_URL: url, AI_PROVIDER: "none", DEMO_MODE: "false", ...env },
+  };
+}
 
 export default defineConfig({
   testDir: "e2e",
@@ -22,10 +33,9 @@ export default defineConfig({
     baseURL: origin,
     trace: "retain-on-failure",
   },
-  webServer: {
-    command: `npx next start -p ${PORT}`,
-    url: `${origin}/login`,
-    timeout: 120_000,
-    env: { APP_URL: origin, BETTER_AUTH_URL: origin, AI_PROVIDER: "none" },
-  },
+  webServer: [
+    server(PORT),
+    // The same build as a public demo: read-only, open to everybody.
+    server(DEMO_PORT, { DEMO_MODE: "true" }),
+  ],
 });

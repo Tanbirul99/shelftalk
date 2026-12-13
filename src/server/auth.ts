@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/server/db";
+import { demoSignIn } from "@/server/demo-sign-in";
 
 export const auth = betterAuth({
   appName: "ShelfTalk",
@@ -22,7 +23,7 @@ export const auth = betterAuth({
     max: 30,
   },
   // nextCookies must be the last plugin: it lets server actions set auth cookies.
-  plugins: [nextCookies()],
+  plugins: [demoSignIn(), nextCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;

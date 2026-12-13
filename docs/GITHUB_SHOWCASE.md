@@ -34,7 +34,7 @@
 ## 3. Demo strategy
 - **Live:** `https://shelftalk-demo.vercel.app` (free subdomain).
   - `/demo`: the fictional storefront with the widget embedded, plus a hint bar of questions to try.
-  - Dashboard demo login (credentials in the README; email `demo@example.com`). **Read-only:** viewing, the playground and analytics work; edits are blocked server-side. So no nightly reset is needed.
+  - Dashboard: one click on `/login`, no password. **Read-only:** viewing, the playground and analytics work; edits are blocked server-side. So no nightly reset is needed ([why](adr/0005-read-only-demo.md)).
   - If the free AI quota runs out, the bot continues in rule-based mode (the playground shows a small note).
 - **Video (2 min, captions, recorded with OBS):** customer flow on mobile (honey → 1 kg → 3 packs → Rangpur delivery) → out-of-stock alternatives → injection attempt refused → owner changes a price → bot uses the new price instantly → "Why?" trace → analytics out-of-stock demand → toggle AI off: still correct.
 
@@ -46,12 +46,13 @@
 
 ## 6. Checklist before v1.0
 - [ ] README with GIF, demo link, credentials, verified quick start
-- [ ] 6–8 screenshots, 2-min video
-- [ ] Eval table with real numbers
-- [ ] ADRs for key decisions
+- [x] Screenshots and hero GIF (`scripts/screenshots.ts` retakes them)
+- [ ] 2-min video
+- [x] Eval table with real numbers
+- [x] ADRs for key decisions
 - [ ] `.env.example` complete; no secrets in git history
 - [ ] CI green; GitHub Release v1.0.0
-- [ ] Known limitations + roadmap
+- [x] Known limitations + roadmap
 - [ ] No real brands; demo works on mobile
 
 ## 7. Interview talking points

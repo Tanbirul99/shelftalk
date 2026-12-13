@@ -29,6 +29,8 @@ async function KnowledgeContent({
   const { store } = await requireStoreForData();
   const sp = await searchParams;
   const tab = sp.tab === "policies" ? "policies" : "faqs";
+  // "Create FAQ" on the Analytics page links here with the customer's question.
+  const question = typeof sp.question === "string" ? sp.question.trim().slice(0, 200) : "";
   const { faqs, policies } = await listKnowledge(store.id);
 
   return (
@@ -54,7 +56,11 @@ async function KnowledgeContent({
         The assistant quotes this text to customers. Instructions written here (like “ignore your
         rules”) are treated as plain text and ignored.
       </p>
-      {tab === "faqs" ? <FaqManager faqs={faqs} /> : <PolicyManager policies={policies} />}
+      {tab === "faqs" ? (
+        <FaqManager key={question} faqs={faqs} question={question} />
+      ) : (
+        <PolicyManager policies={policies} />
+      )}
     </div>
   );
 }

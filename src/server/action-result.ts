@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStoreForAction } from "@/server/dal";
+import { isDemoMode, READ_ONLY_MESSAGE } from "@/server/demo-mode";
 import { NotFoundError, RuleError } from "@/server/repositories/tenant";
 
 export type ActionResult<T = undefined> =
@@ -20,6 +21,7 @@ export function fieldErrorsOf(error: z.ZodError): Record<string, string> {
  * Runs a store-scoped mutation for a Server Action:
  * re-checks the session (uncached), validates input with Zod, maps known errors to
  * user-facing messages, and refreshes the dashboard afterwards.
+ * All store changes go through here, so this is also where the public demo is read-only.
  */
 export async function storeAction<S extends z.ZodType, T>(
   schema: S,
@@ -27,6 +29,7 @@ export async function storeAction<S extends z.ZodType, T>(
   run: (storeId: string, data: z.output<S>) => Promise<T>,
 ): Promise<ActionResult<T>> {
   const { store } = await requireStoreForAction();
+  if (isDemoMode()) return { ok: false, error: READ_ONLY_MESSAGE };
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
     return {

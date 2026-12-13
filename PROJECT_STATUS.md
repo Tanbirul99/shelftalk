@@ -7,8 +7,8 @@
 | Item | Status |
 |---|---|
 | Plan | ✅ **v2 (portfolio edition) complete.** Lighter scope, laptop-friendly |
-| Code | ✅ Phases 1–5 on GitHub (v0.1.0 to v0.5.0). ✅ **Phase 5 (chat widget) done and verified locally** on 2026-12-13: lint, format, typecheck, 267 tests, eval 66/66, production build, 6 browser tests. ✅ **Phase 4 (AI layer) done and checked with a real Groq model** on 2026-12-12. ✅ **Phase 3 (answer engine without AI) done and verified** on 2026-12-12: lint, format, typecheck, 154 tests (incl. real-DB assistant persistence), eval 66/66 cases, production build, Playground browser check (S1–S8, choice chips, Bangla, desktop + narrow) |
-| Next action | Phase 6 (conversations, analytics, deploy) on the owner's go-ahead |
+| Code | ✅ Phases 1–5 on GitHub (v0.1.0 to v0.5.0). ✅ **Phase 6 code done and checked locally** on 2026-12-13: lint, format, typecheck, 295 tests, eval 66/66, production build, 9 browser tests, `npm audit` clean, quick start from a fresh copy |
+| Next action | Owner: create the Neon and Vercel accounts and deploy ([guide](docs/COST_AND_DEPLOYMENT.md#4-deploying-the-demo-step-by-step)) → live link in the README → v1.0.0 |
 
 ## Dev machine (checked 2026-12-12)
 12 GB RAM · Intel i5-8265U (4 cores) · Intel UHD 620 (no dedicated GPU) · Node 24 · npm 11 · Git · **PostgreSQL 18 running natively**. No Docker, no Ollama, no pnpm, and none are needed.
@@ -21,7 +21,7 @@
 | 3 | Answer engine without AI + Playground + eval | ✅ Done | v0.3.0 |
 | 4 | AI layer (Groq, validator, memory) | ✅ Done | v0.4.0 |
 | 5 | Embeddable chat widget + `/demo` storefront | ✅ Done | v0.5.0 |
-| 6 | Conversations, analytics, deploy & showcase | ⬜ | v1.0.0 |
+| 6 | Conversations, analytics, deploy & showcase | 🚧 Code done, deployment open | v1.0.0 |
 
 Estimate: **≈ 10–11 weeks part-time** (~20 h/week) or **≈ 5–6 weeks full-time**.
 
@@ -57,11 +57,12 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 | 2026-12-12 | Phase 3 built: matching, rule-based NLU, answer engine, templates (en/bn), conversations tables, Playground with "Why?" panel, eval (66 cases) |
 | 2026-12-12 | Phase 4 built: AI adapter, AI understanding and writing, grounding validator, daily AI cap, Playground AI switch, 59 held-out eval cases |
 | 2026-12-13 | Phase 5 built: widget loader, chat page, public widget API, allowed websites, rate limits, settings page with live preview, `/demo` shop, browser tests |
+| 2026-12-13 | Phase 6 built: conversations, analytics, overview, editable settings, read-only demo mode, demo conversations, README, decision records |
 
 ## Phase 1 notes
 - **Session reads under Cache Components:** `src/server/dal.ts` wraps the session + store lookup in `'use cache: private'` (browser-only cache, never on the server), as the bundled Next.js guide recommends. Without it, Next's instant-navigation validation flagged the DB lookup on every dashboard page. Server Actions use the uncached `requireUserForAction()`.
 - **Local test accounts** for manual checks live in `tests/fixtures/test-accounts.json` (fake `.test` emails only).
-- **Known:** `npm audit` reports 3 high in `effect`, pulled in by the Prisma CLI (dev only). Fixing it means downgrading Prisma; revisit when Prisma 7.x patches it.
+- `npm audit` used to report `effect`, pulled in by the Prisma CLI. Since Phase 6 an `overrides` entry in `package.json` installs a patched 3.x version; remove it when Prisma does that itself.
 
 ## Phase 2 notes
 - **Done-when check:** products/variants/offers/zones/FAQs/policies can be created, edited and deleted, and changes persist · S2 (3 × ৳520, bulk 10% = **৳1,404**) shows in the offer editor's live preview · pricing + delivery coverage ≥ 90% (CI gate) · `npm run db:seed` builds both demo stores (CI runs it twice) · every dashboard page has an empty state, a loading skeleton (`<Suspense>`) and an error boundary (`src/app/app/error.tsx`).
@@ -106,4 +107,14 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 - **Colours:** the green and yellow for small text got one step darker to reach WCAG AA contrast.
 - **The seed resets the demo store's widget settings** and gives its products pictures and links to `APP_URL/demo`, so run it again after changing `APP_URL`.
 - **Not checked:** real phones (only a phone-sized browser window), Safari and Firefox, real WordPress or Shopify sites.
-- **Still open from earlier phases:** Settings shows the store profile but can't edit it, although its badge says "Phase 2".
+
+## Phase 6 notes
+- **One definition for all numbers:** every figure covers the customer conversations that *started* in the range (whole days in Dhaka), so cards, chart and tables agree. "Automated answer rate" is the share of replies with outcome ANSWERED; clarifying questions and refusals count as neither answered nor unanswered. Playground chats are left out.
+- **Checked against the seed:** 60 conversations, 80 replies, 75% answered, 15% unanswered, 4 sent to a person and the out-of-stock list match a count made directly from the seed, without the database.
+- **"Create FAQ" works end to end:** a browser test asks a question the bot can't answer, creates the FAQ from Analytics, asks again and gets the new answer.
+- **Demo mode** ([ADR 5](docs/adr/0005-read-only-demo.md)): checks in `storeAction()`, the auth route, onboarding and the widget chat; a browser test runs the same build with `DEMO_MODE=true` and tries to get around it.
+- **Bugs found by the new tests:** product questions crashed the assistant in a store without products (the first thing a new owner would try); `%` and `_` in a search matched everything, in Products' name search too.
+- **Charts** are plain SVG and HTML (no chart library), with a table view and arrow-key reading.
+- **Contrast:** green, yellow, red and grey small text got darker, because they sit on tinted badges.
+- **Pictures:** `scripts/screenshots.ts` retakes all README pictures and the GIF from a running demo.
+- **Not checked yet:** the real deployment (Vercel, Neon), real phones, Safari and Firefox.

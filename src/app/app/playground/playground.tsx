@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { sendPlaygroundMessage, type PlaygroundReply } from "./actions";
-import { TracePanel } from "./trace-panel";
+import { TracePanel } from "@/components/chat/trace-panel";
 
 type ChatMessage =
   { id: string; role: "customer"; text: string } | ({ id: string; role: "bot" } & PlaygroundReply);

@@ -44,8 +44,9 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" aria-label="Account menu">
-              <Avatar className="size-8 rounded-lg">
+            <SidebarMenuButton size="lg">
+              <span className="sr-only">Account menu: </span>
+              <Avatar className="size-8 rounded-lg" aria-hidden>
                 <AvatarFallback className="rounded-lg text-xs">{initials(name)}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">

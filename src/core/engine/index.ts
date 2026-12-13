@@ -351,7 +351,7 @@ class Turn {
       if (matchKind === "none") return this.notFound();
       this.handler = "ask_product";
       this.outcome = "CLARIFY";
-      this.lines.push(this.t.askProduct(), this.t.weSell(this.categoryNames()));
+      this.lines.push(this.t.askProduct(), ...this.whatWeSell());
       return;
     }
 
@@ -598,6 +598,12 @@ class Turn {
     this.mention(product, null);
   }
 
+  /** Nothing to list in a store without products yet. */
+  private whatWeSell(): string[] {
+    const names = this.categoryNames();
+    return names.length ? [this.t.weSell(names)] : [];
+  }
+
   private notFound(): void {
     this.handler = "not_found";
     this.outcome = "NOT_FOUND";
@@ -607,7 +613,7 @@ class Turn {
     this.lines.push(this.t.notFound(words.join(" ") || this.message.trim()));
     const closest = (this.lastMatch?.candidates ?? []).filter((c) => c.score >= 0.45).slice(0, 3);
     if (closest.length) this.lines.push(this.t.alternatives(closest.map((c) => c.product.name)));
-    else this.lines.push(this.t.weSell(this.categoryNames()));
+    else this.lines.push(...this.whatWeSell());
     this.failed();
   }
 

@@ -1,4 +1,4 @@
-import { Store as StoreIcon } from "lucide-react";
+import { Eye, Store as StoreIcon } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { UserMenu } from "@/components/dashboard/user-menu";
@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireStore } from "@/server/dal";
+import { isDemoMode } from "@/server/demo-mode";
 import DashboardLoading from "./loading";
 
 /**
@@ -46,7 +47,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 /** Redirects to /login or /onboarding before rendering any dashboard page. */
 async function RequireStore({ children }: { children: ReactNode }) {
   await requireStore();
-  return children;
+  return (
+    <>
+      {isDemoMode() && (
+        <p
+          role="note"
+          className="mb-6 flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm"
+        >
+          <Eye className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          Live demo with a fictional store. Look around and chat in the Playground; saving changes
+          is switched off.
+        </p>
+      )}
+      {children}
+    </>
+  );
 }
 
 async function StoreBadge() {

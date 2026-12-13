@@ -167,9 +167,9 @@ flowchart LR
 
 **Done when**
 - [ ] Live demo URL works (dashboard demo login + `/demo` widget) on desktop and mobile
-- [ ] Analytics numbers match the seeded data
-- [ ] When the AI cap is reached, the demo keeps working in rule-based mode
-- [ ] README quick start verified from a fresh clone
+- [x] Analytics numbers match the seeded data
+- [x] When the AI cap is reached, the demo keeps working in rule-based mode
+- [x] README quick start verified from a fresh copy with an empty database
 - [ ] GitHub Release v1.0.0
 
 **Commit:** `release: v1.0.0` · tag `v1.0.0`

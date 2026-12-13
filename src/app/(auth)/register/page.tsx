@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isDemoMode } from "@/server/demo-mode";
 import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = { title: "Create account" };
 
 export default function RegisterPage() {
+  if (isDemoMode()) redirect("/login");
   return (
     <div className="space-y-6">
       <div className="space-y-1">

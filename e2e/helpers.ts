@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
@@ -40,8 +41,22 @@ export function widget(page: Page, botName: string) {
   };
 }
 
+/** Registers a new owner with an empty store and ends on the Overview page. */
+export async function registerOwner(page: Page, email: string, store: string) {
+  await page.goto("/register");
+  await page.getByLabel("Your name").fill("E2E Owner");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(randomBytes(12).toString("base64url"));
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Store name").fill(store);
+  await page.getByRole("button", { name: "Create store" }).click();
+  await expect(page).toHaveURL(/\/app$/);
+}
+
 /** Accessibility problems that automatic checks can find (WCAG 2 A and AA). */
 export async function expectAccessible(page: Page, include?: string) {
+  // Half-faded messages would fail the contrast check.
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
   let axe = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
   if (include) axe = axe.include(include);
   const { violations } = await axe.analyze();

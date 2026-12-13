@@ -33,6 +33,25 @@ const storeSummarySelect = {
   createdAt: true,
 } as const;
 
+/** The contact numbers are part of the assistant's answers, so its cached data must refresh. */
+export async function updateStoreProfile(storeId: string, data: CreateStoreData) {
+  await db.store.update({
+    where: { id: storeId },
+    data: {
+      name: data.name,
+      phone: data.phone,
+      whatsapp: data.whatsapp,
+      defaultLanguage: data.defaultLanguage,
+      contentVersion: { increment: 1 },
+    },
+  });
+}
+
+export async function findStoreOwnerId(id: string) {
+  const store = await db.store.findUnique({ where: { id }, select: { ownerId: true } });
+  return store?.ownerId ?? null;
+}
+
 export type StoreSummary = Awaited<ReturnType<typeof findStoreByOwner>>;
 
 export async function findStoreByOwner(ownerId: string) {

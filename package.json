@@ -59,6 +59,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "prisma": "^7.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
@@ -66,5 +67,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    }
   }
 }

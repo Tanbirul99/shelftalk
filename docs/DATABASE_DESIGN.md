@@ -218,6 +218,8 @@ erDiagram
 - `status`: OPEN / ANSWERED / UNRESOLVED / ESCALATED / CLOSED.
 - `isTest = true` for playground chats (excluded from analytics).
 - Status is updated after each bot turn: escalation → ESCALATED; fallback/not-found as the last turn → UNRESOLVED; otherwise ANSWERED.
+- CLOSED = the owner marked it resolved. Reopening restores the status above, and so does a new message from the customer.
+- In demo mode, widget chats are saved with `isTest = true` too, so visitors never see each other's chats.
 
 **Conversation (also):** `language` (en/bn, last detected), `state` JSON = the engine's memory (`focusProductIds`, `focusVariantId`, `lastQuantity`, `district`, `language`, `pendingChoice`, `pendingIntent`, `failedTurns`, `escalated`…); unknown/missing fields fall back to defaults when read. Playground visitor ids are `playground:{userId}`.
 
@@ -261,4 +263,5 @@ StoreMember (one owner), Inventory (stock is on the variant), separate Discount/
 - **Green Leaf Organics** (second store): 6 products with overlapping names, 1 offer, Dhaka-only delivery (no default zone), 3 FAQs, 1 policy.
 - **Owner accounts** `demo@shelftalk.test` and `greenleaf@shelftalk.test`; passwords live in `tests/fixtures/test-accounts.json` (local test values only).
 - IDs are deterministic (`dp-prod-mustard-honey`, `dp-var-mustard-honey-1kg`, `dp-offer-honey-bulk`, …) so tests and demo links stay stable.
-- *(Phase 6)* ~40 synthetic conversations over 30 days so analytics isn't empty; read-only demo mode.
+- **60 invented conversations** over the last 30 days for Deshi Pantry (`prisma/seed/conversations.ts`). Only the questions are written by hand; the rule-based engine answers them, so every card, trace and number is real. Re-running the seed replaces them (`visitorId` starts with `seed-visitor-`) and keeps other chats.
+- On a database that isn't on the same computer, the owner accounts get random passwords instead of the ones in the fixture file.

@@ -26,6 +26,12 @@ export class RuleError extends Error {
   }
 }
 
+/**
+ * Text to search for, with the LIKE wildcards % and _ taken literally.
+ * Prisma's `contains` doesn't do this itself.
+ */
+export const literal = (text: string) => text.replace(/[\\%_]/g, (c) => "\\" + c);
+
 /** Invalidates the store's search index cache (Phase 3) after any content change. */
 export async function bumpContentVersion(tx: Tx, storeId: string): Promise<void> {
   await tx.store.update({ where: { id: storeId }, data: { contentVersion: { increment: 1 } } });

@@ -103,7 +103,9 @@ export type ProductMatch =
  */
 export function matchProducts(index: ProductIndex, words: readonly string[]): ProductMatch | null {
   const query = [...new Set(words)];
-  if (query.length === 0 || index.entries.length === 0) return null;
+  if (query.length === 0) return null;
+  // A new store: nothing can match yet.
+  if (index.entries.length === 0) return { kind: "none", candidates: [] };
 
   const maxIdf = idf(index, 0);
   // Weight of each query word: rarer words identify products better.

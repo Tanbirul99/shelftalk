@@ -10,7 +10,9 @@ import { readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
 import { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { statusAfter } from "@/server/repositories/conversations";
 import { buildSeedContent, makeId, offerRule } from "./seed/build";
+import { buildSeedConversations, SEED_VISITOR } from "./seed/conversations";
 import { SEED_STORES, type StoreSpec } from "./seed/data";
 
 type SeedAccount = { key: string; name: string; email: string; password: string; store: string };
@@ -28,9 +30,19 @@ function publicKey(): string {
   return `pk_${[...randomBytes(24)].map((b) => alphabet[b % 62]).join("")}`;
 }
 
+/**
+ * The passwords in the fixture file are public, so they are only used on this computer (and CI).
+ * A hosted demo gets random ones that nobody knows: its dashboard opens without a password.
+ */
+const isLocalDatabase = ["localhost", "127.0.0.1", "[::1]"].includes(
+  new URL(process.env.DATABASE_URL ?? "").hostname,
+);
+const passwordFor = (account: SeedAccount) =>
+  isLocalDatabase ? account.password : randomBytes(32).toString("base64url");
+
 /** Creates or updates the owner (user + email/password account) and their store. */
 async function upsertOwner(spec: StoreSpec, account: SeedAccount) {
-  const password = await hashPassword(account.password);
+  const password = await hashPassword(passwordFor(account));
   const user =
     (await db.user.findUnique({ where: { email: account.email } })) ??
     (await db.user.create({
@@ -176,6 +188,81 @@ async function seedContent(storeId: string, spec: StoreSpec) {
   };
 }
 
+/** Replaces the invented chats only; real ones in the same store are kept. */
+async function seedConversations(storeId: string, spec: StoreSpec) {
+  const conversations = buildSeedConversations(spec, new Date());
+  const json = (value: unknown) => value as Prisma.InputJsonValue;
+  const messageId = (conversationId: string, turn: number, role: "q" | "a") =>
+    `${conversationId}-${turn + 1}${role}`;
+
+  await db.$transaction(
+    async (tx) => {
+      await tx.conversation.deleteMany({
+        where: { storeId, visitorId: { startsWith: SEED_VISITOR } },
+      });
+      await tx.conversation.createMany({
+        data: conversations.map(({ id, visitorId, resolved, turns }) => {
+          const last = turns.at(-1)!;
+          const { outcome, state } = last.result;
+          return {
+            id,
+            storeId,
+            visitorId,
+            status: resolved ? "CLOSED" : statusAfter(outcome, state.escalated),
+            state: json(state),
+            language: state.language,
+            messageCount: turns.length * 2,
+            createdAt: turns[0]!.at,
+            lastMessageAt: new Date(last.at.getTime() + last.latencyMs),
+          };
+        }),
+      });
+      await tx.message.createMany({
+        data: conversations.flatMap(({ id: conversationId, turns }) =>
+          turns.flatMap(({ text, at, result, latencyMs, feedback }, i) => [
+            {
+              id: messageId(conversationId, i, "q"),
+              storeId,
+              conversationId,
+              role: "CUSTOMER" as const,
+              content: text,
+              createdAt: at,
+            },
+            {
+              id: messageId(conversationId, i, "a"),
+              storeId,
+              conversationId,
+              role: "BOT" as const,
+              content: result.reply.text,
+              intent: result.intent,
+              outcome: result.outcome,
+              cards: json(result.reply.cards),
+              trace: json(result.trace),
+              latencyMs,
+              feedback,
+              createdAt: new Date(at.getTime() + latencyMs),
+            },
+          ]),
+        ),
+      });
+      await tx.productMention.createMany({
+        data: conversations.flatMap(({ id, turns }) =>
+          turns.flatMap(({ at, result }, i) =>
+            result.mentions.map((m) => ({
+              ...m,
+              storeId,
+              messageId: messageId(id, i, "a"),
+              createdAt: at,
+            })),
+          ),
+        ),
+      });
+    },
+    { timeout: 60_000 },
+  );
+  return conversations.length;
+}
+
 async function main() {
   for (const spec of SEED_STORES) {
     const account = accounts.find((a) => a.key === spec.key);
@@ -183,7 +270,8 @@ async function main() {
       throw new Error(`No seed account for "${spec.key}" in tests/fixtures/test-accounts.json`);
     const store = await upsertOwner(spec, account);
     const counts = await seedContent(store.id, spec);
-    console.log(`✔ ${spec.name} (${account.email}):`, counts);
+    const conversations = spec.hasDemoSite ? await seedConversations(store.id, spec) : 0;
+    console.log(`✔ ${spec.name} (${account.email}):`, { ...counts, conversations });
   }
 }
 
