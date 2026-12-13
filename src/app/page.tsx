@@ -49,10 +49,11 @@ export default function HomePage() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href="/register">Create a store</Link>
+            {/* A full page load, like any other website: the demo adds the widget script. */}
+            <a href="/demo">Try the demo shop</a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/login">Log in</Link>
+            <Link href="/register">Create a store</Link>
           </Button>
         </div>
 

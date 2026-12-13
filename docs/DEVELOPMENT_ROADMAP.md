@@ -143,10 +143,10 @@ flowchart LR
 6. `/demo`: fake Deshi Pantry storefront with the widget embedded like a real site.
 
 **Done when**
-- [ ] Snippet works on a different local origin (e.g. a static HTML file on another port); blocked on non-allowed origins
-- [ ] Works on a mobile viewport; keyboard accessible
-- [ ] Loader < 10 KB; chat UI loads only when opened
-- [ ] Playwright E2E in CI: open `/demo` → ask → see a product card
+- [x] Snippet works on a different local origin (e.g. a static HTML file on another port); blocked on non-allowed origins
+- [x] Works on a mobile viewport; keyboard accessible
+- [x] Loader < 10 KB; chat UI loads only when opened
+- [x] Playwright E2E in CI: open `/demo` → ask → see a product card
 
 **Commit:** `feat: embeddable chat widget with demo storefront` · tag `v0.5.0`
 

@@ -96,7 +96,7 @@ const CUES: [Cue, RegExp][] = [
   [
     "human",
     re(
-      `${B}(human|real person|agent|manush|মানুষ|representative|customer (care|service)|talk to (someone|a person|owner)|call me|phone (number|no)|contact|helpline|hotline|whatsapp)${E}`,
+      `${B}(human|real person|agent|manush(er)?|মানুষ(ের)?|representative|customer (care|service)|talk to (someone|a person|owner)|call me|phone (number|no)|contact|helpline|hotline|whatsapp)${E}`,
     ),
   ],
   [

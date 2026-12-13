@@ -22,10 +22,9 @@ export function statusAfter(outcome: Outcome, escalated: boolean): ConversationS
   return "ANSWERED";
 }
 
-export async function getConversation(storeId: string, id: string) {
-  const conversation = await db.conversation.findFirst({ where: { id, storeId } });
-  if (!conversation) throw new NotFoundError("Conversation");
-  return conversation;
+/** Only the visitor who started a conversation can continue it. Null when it isn't theirs. */
+export async function findConversation(storeId: string, id: string, visitorId: string) {
+  return db.conversation.findFirst({ where: { id, storeId, visitorId } });
 }
 
 /** The latest messages, oldest first, so the AI can follow "and that one?". */
@@ -48,6 +47,20 @@ export async function createConversation(
   return db.conversation.create({
     data: { storeId, visitorId: data.visitorId, isTest: data.isTest },
   });
+}
+
+/** Saves 👍 / 👎 (or removes it) on a bot message of the visitor's own conversation. */
+export async function saveFeedback(
+  storeId: string,
+  visitorId: string,
+  messageId: string,
+  feedback: 1 | -1 | null,
+): Promise<boolean> {
+  const { count } = await db.message.updateMany({
+    where: { id: messageId, storeId, role: "BOT", conversation: { visitorId } },
+    data: { feedback },
+  });
+  return count === 1;
 }
 
 /** Saves one customer message and the bot's reply (with cards, trace and product mentions). */

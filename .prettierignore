@@ -3,5 +3,8 @@ node_modules
 src/generated
 package-lock.json
 docs
+public/widget.js
+playwright-report
+test-results
 *.md
 .github

@@ -18,7 +18,7 @@ Principles:
 | Primary | emerald-700 `#047857` (white text passes WCAG AA at all sizes; emerald-600 did not for 14px text) | Buttons, links, active nav |
 | Neutral | zinc scale (bg white, muted zinc-100, border zinc-200, text zinc-950 / zinc-500) | Surfaces, text |
 | Offer accent | amber-600 `#D97706` | Discount lines, offer badges |
-| Success / Warning / Danger / Info | green-600 / yellow-600 / red-600 / blue-600 | In stock / low stock / out of stock, errors / escalated |
+| Success / Warning / Danger / Info | green-700 / yellow-700 / red-600 / blue-600 (AA as small text on white) | In stock / low stock / out of stock, errors / escalated |
 | Fonts | **Inter** (UI), **Noto Sans Bengali** (Bangla), JetBrains Mono (code) | Via `next/font` (self-hosted, free) |
 | Type scale | 24/32 page title · 18/28 section · 14/20 body · 12/16 labels; widget messages 15–16 px | |
 | Spacing | 4 px grid; page padding 24 px (16 px mobile); card padding 20 px | |

@@ -6,6 +6,7 @@ import type { PolicyType } from "@/core/knowledge/schema";
 import type { SizeUnit } from "@/core/catalog/schema";
 import type { ZoneData } from "@/core/delivery/schema";
 import { BANGLADESH_PRESET } from "@/core/delivery/schema";
+import { DEFAULT_COLOR, DEFAULT_WELCOME, type WidgetSettings } from "@/core/widget/schema";
 
 /** [name, sizeValue, unit, priceTaka, stock, compareAtTaka?] */
 export type VariantSpec = [string, number | null, SizeUnit | null, number, number, number?];
@@ -54,6 +55,9 @@ export type StoreSpec = {
   name: string;
   phone: string;
   whatsapp: string | null;
+  widgetSettings?: WidgetSettings;
+  /** Has the shop website at /demo, so its products get pictures and links. */
+  hasDemoSite?: boolean;
   categories: { key: string; name: string }[];
   products: ProductSpec[];
   offers: OfferSpec[];
@@ -73,6 +77,19 @@ export const DESHI_PANTRY: StoreSpec = {
   name: "Deshi Pantry",
   phone: "01700-000000",
   whatsapp: "01700-000000",
+  hasDemoSite: true,
+  widgetSettings: {
+    color: DEFAULT_COLOR,
+    botName: "Deshi Pantry Assistant",
+    position: "right",
+    welcome: DEFAULT_WELCOME,
+    suggestions: [
+      "Do you have honey?",
+      "3 packs of 500g mustard honey, how much?",
+      "Delivery charge to Rangpur?",
+      "কোনো অফার আছে?",
+    ],
+  },
   categories: [
     { key: "honey", name: "Honey & Sweeteners" },
     { key: "oils", name: "Ghee & Oils" },

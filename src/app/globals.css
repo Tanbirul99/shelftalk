@@ -87,8 +87,8 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.696 0.17 162.48);
   /* ShelfTalk semantic tokens */
-  --success: oklch(0.627 0.194 149.214); /* green-600 */
-  --warning: oklch(0.681 0.162 75.834); /* yellow-600 */
+  --success: oklch(0.527 0.154 150.069); /* green-700, AA on white */
+  --warning: oklch(0.554 0.135 66.442); /* yellow-700, AA on white */
   --info: oklch(0.546 0.245 262.881); /* blue-600 */
   --offer: oklch(0.666 0.179 58.318); /* amber-600 */
   --link: oklch(0.508 0.118 165.612); /* emerald-700, AA on white */

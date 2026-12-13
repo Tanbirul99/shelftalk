@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStoreForData } from "@/server/dal";
 import { countStoreContent } from "@/server/repositories/products";
@@ -18,32 +17,36 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const SETUP_STEPS: {
   title: string;
   href: string;
-  phase: number;
-  done?: (c: Counts) => string | null;
+  done: (c: Counts) => string | null;
 }[] = [
   {
     title: "Add your products",
     href: "/app/products",
-    phase: 2,
     done: (c) => (c.products ? plural(c.products, "product") : null),
   },
   {
     title: "Set delivery zones",
     href: "/app/delivery",
-    phase: 2,
     done: (c) => (c.zones ? plural(c.zones, "zone") : null),
   },
   {
     title: "Add FAQs and policies",
     href: "/app/knowledge",
-    phase: 2,
     done: (c) =>
       c.faqs + c.policies
         ? `${plural(c.faqs, "FAQ")}, ${plural(c.policies, "policy", "policies")}`
         : null,
   },
-  { title: "Test in the Playground", href: "/app/playground", phase: 3 },
-  { title: "Customise and install the widget", href: "/app/widget", phase: 5 },
+  {
+    title: "Test in the Playground",
+    href: "/app/playground",
+    done: (c) => (c.testChats ? plural(c.testChats, "test chat") : null),
+  },
+  {
+    title: "Customise and install the widget",
+    href: "/app/widget",
+    done: (c) => (c.websites ? plural(c.websites, "allowed website") : null),
+  },
 ];
 
 const KPIS = ["Conversations", "Automated answers", "Escalations", "Unanswered"];
@@ -60,7 +63,7 @@ async function OverviewContent() {
   const { user, store } = await requireStoreForData();
   const firstName = user.name.split(" ")[0] ?? user.name;
   const counts = await countStoreContent(store.id);
-  const steps = SETUP_STEPS.map((step) => ({ ...step, detail: step.done?.(counts) ?? null }));
+  const steps = SETUP_STEPS.map((step) => ({ ...step, detail: step.done(counts) }));
   const doneCount = steps.filter((s) => s.detail).length;
 
   return (
@@ -108,11 +111,6 @@ async function OverviewContent() {
                       <span className="block text-xs text-muted-foreground">{step.detail}</span>
                     )}
                   </span>
-                  {!step.detail && step.phase > 2 && (
-                    <Badge variant="outline" className="hidden sm:inline-flex">
-                      Coming in phase {step.phase}
-                    </Badge>
-                  )}
                   <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
                 </Link>
               </li>

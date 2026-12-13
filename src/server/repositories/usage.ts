@@ -5,7 +5,7 @@ import { db } from "@/server/db";
  * Adds one to a counter unless it already reached `limit`. Returns false when it did.
  * One atomic statement, so parallel messages can't slip past the limit.
  */
-async function increment(key: string, windowStart: Date, limit: number): Promise<boolean> {
+export async function increment(key: string, windowStart: Date, limit: number): Promise<boolean> {
   if (limit <= 0) return false;
   const rows = await db.$queryRaw<{ count: number }[]>`
     INSERT INTO "usage_counter" AS u ("key", "windowStart", "count")
@@ -35,4 +35,11 @@ export async function reserveAiCall(
     (await increment(`ai:day:${storeId}`, today, store.dailyAiLimit)) &&
     (await increment("ai:day:global", today, globalLimit))
   );
+}
+
+/** Counters are useless once their window is over; keeps the table small. */
+export async function deleteOldCounters(now = new Date()) {
+  await db.usageCounter.deleteMany({
+    where: { windowStart: { lt: new Date(now.getTime() - 3 * 86_400_000) } },
+  });
 }

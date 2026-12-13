@@ -1,5 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { CreateStoreData } from "@/core/store/schema";
+import {
+  DEFAULT_COLOR,
+  DEFAULT_WELCOME,
+  type WidgetSettings,
+  readWidgetSettings,
+} from "@/core/widget/schema";
 import { db } from "@/server/db";
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -47,15 +53,58 @@ export async function createStoreForOwner(ownerId: string, data: CreateStoreData
       publicKey: generatePublicKey(),
       widgetSettings: {
         botName: `${data.name} Assistant`,
-        color: "#047857",
+        color: DEFAULT_COLOR,
         position: "right",
-        welcome: {
-          en: "Hi! Ask me about products, prices, offers or delivery.",
-          bn: "হ্যালো! পণ্য, দাম, অফার বা ডেলিভারি নিয়ে জিজ্ঞেস করুন।",
-        },
+        welcome: DEFAULT_WELCOME,
         suggestions: [],
       },
     },
     select: storeSummarySelect,
+  });
+}
+
+const widgetSelect = {
+  id: true,
+  name: true,
+  publicKey: true,
+  phone: true,
+  whatsapp: true,
+  defaultLanguage: true,
+  allowedDomains: true,
+  widgetSettings: true,
+} as const;
+
+/** The store behind a widget key, for the public widget routes. Null for unknown keys. */
+export async function findStoreByKey(publicKey: string) {
+  if (!/^pk_[0-9A-Za-z]{8,37}$/.test(publicKey)) return null;
+  const store = await db.store.findUnique({ where: { publicKey }, select: widgetSelect });
+  return store && withSettings(store);
+}
+
+export async function getWidgetSetup(storeId: string) {
+  return withSettings(
+    await db.store.findUniqueOrThrow({ where: { id: storeId }, select: widgetSelect }),
+  );
+}
+
+export async function findStoreById(id: string) {
+  return db.store.findUnique({ where: { id }, select: { id: true, name: true, publicKey: true } });
+}
+
+export type WidgetStore = Awaited<ReturnType<typeof getWidgetSetup>>;
+
+function withSettings<T extends { name: string; widgetSettings: unknown }>(
+  store: T,
+): Omit<T, "widgetSettings"> & { widgetSettings: WidgetSettings } {
+  return { ...store, widgetSettings: readWidgetSettings(store.widgetSettings, store.name) };
+}
+
+export async function saveWidgetSetup(
+  storeId: string,
+  data: { settings: WidgetSettings; allowedDomains: string[] },
+) {
+  await db.store.update({
+    where: { id: storeId },
+    data: { widgetSettings: data.settings, allowedDomains: data.allowedDomains },
   });
 }

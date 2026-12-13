@@ -1,14 +1,14 @@
 # Project Status: ShelfTalk (working name)
 
 > AI e-commerce customer-support chatbot, built as a **GitHub portfolio project**.
-> **Last updated:** 2026-12-12
+> **Last updated:** 2026-12-13
 
 ## Current state
 | Item | Status |
 |---|---|
 | Plan | ✅ **v2 (portfolio edition) complete.** Lighter scope, laptop-friendly |
-| Code | ✅ Phases 1–4 on GitHub (v0.1.0 to v0.4.0). ✅ **Phase 4 (AI layer) done and checked with a real Groq model** on 2026-12-12. ✅ **Phase 3 (answer engine without AI) done and verified** on 2026-12-12: lint, format, typecheck, 154 tests (incl. real-DB assistant persistence), eval 66/66 cases, production build, Playground browser check (S1–S8, choice chips, Bangla, desktop + narrow) |
-| Next action | Phase 5 (chat widget) on the owner's go-ahead |
+| Code | ✅ Phases 1–5 on GitHub (v0.1.0 to v0.5.0). ✅ **Phase 5 (chat widget) done and verified locally** on 2026-12-13: lint, format, typecheck, 267 tests, eval 66/66, production build, 6 browser tests. ✅ **Phase 4 (AI layer) done and checked with a real Groq model** on 2026-12-12. ✅ **Phase 3 (answer engine without AI) done and verified** on 2026-12-12: lint, format, typecheck, 154 tests (incl. real-DB assistant persistence), eval 66/66 cases, production build, Playground browser check (S1–S8, choice chips, Bangla, desktop + narrow) |
+| Next action | Phase 6 (conversations, analytics, deploy) on the owner's go-ahead |
 
 ## Dev machine (checked 2026-12-12)
 12 GB RAM · Intel i5-8265U (4 cores) · Intel UHD 620 (no dedicated GPU) · Node 24 · npm 11 · Git · **PostgreSQL 18 running natively**. No Docker, no Ollama, no pnpm, and none are needed.
@@ -20,7 +20,7 @@
 | 2 | Store data & business engine (catalog, offers, delivery, KB, pricing tests) | ✅ Done | v0.2.0 |
 | 3 | Answer engine without AI + Playground + eval | ✅ Done | v0.3.0 |
 | 4 | AI layer (Groq, validator, memory) | ✅ Done | v0.4.0 |
-| 5 | Embeddable chat widget + `/demo` storefront | ⬜ | v0.5.0 |
+| 5 | Embeddable chat widget + `/demo` storefront | ✅ Done | v0.5.0 |
 | 6 | Conversations, analytics, deploy & showcase | ⬜ | v1.0.0 |
 
 Estimate: **≈ 10–11 weeks part-time** (~20 h/week) or **≈ 5–6 weeks full-time**.
@@ -56,6 +56,7 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 | 2026-12-12 | Phase 2 committed (v0.2.0) |
 | 2026-12-12 | Phase 3 built: matching, rule-based NLU, answer engine, templates (en/bn), conversations tables, Playground with "Why?" panel, eval (66 cases) |
 | 2026-12-12 | Phase 4 built: AI adapter, AI understanding and writing, grounding validator, daily AI cap, Playground AI switch, 59 held-out eval cases |
+| 2026-12-13 | Phase 5 built: widget loader, chat page, public widget API, allowed websites, rate limits, settings page with live preview, `/demo` shop, browser tests |
 
 ## Phase 1 notes
 - **Session reads under Cache Components:** `src/server/dal.ts` wraps the session + store lookup in `'use cache: private'` (browser-only cache, never on the server), as the bundled Next.js guide recommends. Without it, Next's instant-navigation validation flagged the DB lookup on every dashboard page. Server Actions use the uncached `requireUserForAction()`.
@@ -93,3 +94,16 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 - **Default model:** `openai/gpt-oss-120b`, because Groq retired the older Llama models on 2026-08-16.
 - **Held-out baseline (rules only):** intent 60.3%, 26 of 59 cases fully pass, against 100% on the golden cases. The rules were not changed to fit the held-out cases. The AI merge step was: it now accepts spelled-out counts ("two boxes", "duita") after they turned out to be dropped.
 - **Known, local only:** on the dev laptop (Windows, Node 24.15) a test process that uses the database sometimes dies with exit code 3221226505 (3 of about 170 full runs). No assertion ever failed in those runs, and one crash hit a Phase 2 test that had not changed. The cause is not proven; [nodejs/node#56645](https://github.com/nodejs/node/issues/56645) looks similar. Run the tests again if it happens. CI runs on Linux with Node 22.
+
+## Phase 5 notes
+- **Parts:** `src/widget/loader.ts` (4.4 KB, 2.3 KB gzipped) draws the button in a Shadow DOM → `/embed/[key]` is the chat in an iframe → `POST /api/widget/chat` reuses `handleMessage()` from the Playground. No database migration was needed.
+- **Who may show the widget:** the store's allowed websites, checked twice: CORS on `GET /api/widget/config` (no button elsewhere) and CSP `frame-ancestors` on the chat page (`src/proxy.ts`, because a page can't set its own response headers). All other pages refuse framing. `http://localhost:*` is allowed only in development. A key isn't a secret: a script outside a browser can still call the chat API, and the rate limits are what stops that.
+- **Conversations are private to the visitor:** a random id in the iframe's own storage has to match. An unknown conversation id starts a new conversation.
+- **Limits (`src/server/rate-limit.ts`):** 12 messages a minute per visitor, 40 a minute and 600 a day per address, 3,000 a day per store, all in `UsageCounter`. IP addresses are stored only as a keyed hash; counters older than 3 days are deleted.
+- **IP address:** taken from `x-real-ip` / `x-forwarded-for`, which Vercel sets itself. On your own server, put a proxy in front that overwrites them, or a caller can pretend to be someone else.
+- **Customers don't get** the trace or the "offers considered" list (it names offers that haven't started).
+- **Found by the browser tests:** hidden screen-reader text made the chat scroll sideways on phones; the "I want to talk to a person" button in Bangla wasn't understood ("মানুষের").
+- **Colours:** the green and yellow for small text got one step darker to reach WCAG AA contrast.
+- **The seed resets the demo store's widget settings** and gives its products pictures and links to `APP_URL/demo`, so run it again after changing `APP_URL`.
+- **Not checked:** real phones (only a phone-sized browser window), Safari and Firefox, real WordPress or Shopify sites.
+- **Still open from earlier phases:** Settings shows the store profile but can't edit it, although its badge says "Phase 2".

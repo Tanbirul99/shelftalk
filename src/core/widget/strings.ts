@@ -1,0 +1,43 @@
+import type { StoreLanguage } from "@/core/store/schema";
+
+/** Text of the widget itself. Bot replies come from the engine. */
+export const WIDGET_STRINGS = {
+  en: {
+    placeholder: "Type your question…",
+    send: "Send",
+    close: "Close chat",
+    restart: "Start again",
+    typing: "Typing…",
+    slow: "Checking our catalog…",
+    failed: "Couldn't send.",
+    retry: "Try again",
+    tooFast: "You're sending messages quickly. Please wait a moment and try again.",
+    busy: "The assistant has reached its limit for today. Please contact the store directly.",
+    helpful: "Helpful",
+    notHelpful: "Not helpful",
+    thanks: "Thanks for the feedback",
+    log: "Chat messages",
+    you: "You",
+    unavailable: "This chat isn't available.",
+    poweredBy: "Answers come from the store's own data",
+  },
+  bn: {
+    placeholder: "আপনার প্রশ্ন লিখুন…",
+    send: "পাঠান",
+    close: "চ্যাট বন্ধ করুন",
+    restart: "নতুন করে শুরু করুন",
+    typing: "লিখছে…",
+    slow: "আমাদের পণ্যের তালিকা দেখছি…",
+    failed: "পাঠানো যায়নি।",
+    retry: "আবার চেষ্টা করুন",
+    tooFast: "আপনি খুব দ্রুত মেসেজ পাঠাচ্ছেন। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
+    busy: "অ্যাসিস্ট্যান্টের আজকের সীমা শেষ। দোকানে সরাসরি যোগাযোগ করুন।",
+    helpful: "কাজে লেগেছে",
+    notHelpful: "কাজে লাগেনি",
+    thanks: "মতামতের জন্য ধন্যবাদ",
+    log: "চ্যাটের মেসেজ",
+    you: "আপনি",
+    unavailable: "এই চ্যাটটি এখন চালু নেই।",
+    poweredBy: "উত্তরগুলো দোকানের নিজস্ব তথ্য থেকে আসে",
+  },
+} as const satisfies Record<StoreLanguage, Record<string, string>>;

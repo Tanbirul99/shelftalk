@@ -1,21 +1,25 @@
 import { CheckCircle2, Info, XCircle } from "lucide-react";
+import { CARD_TEXT, type CardLanguage } from "@/components/chat/card-text";
 import type { CartQuote } from "@/core/pricing";
 import { formatMoney } from "@/core/money/format";
 import { cn } from "@/lib/utils";
 
 /**
  * The price card customers see. The same component is used in the offer preview,
- * the playground and (later) the widget, so owners see exactly what customers see.
+ * the playground and the widget, so owners see exactly what customers see.
  */
 export function PriceBreakdown({
   quote,
   showDecisions = false,
+  language = "en",
   className,
 }: {
+  language?: CardLanguage;
   quote: CartQuote;
   showDecisions?: boolean;
   className?: string;
 }) {
+  const t = CARD_TEXT[language];
   return (
     <div className={cn("space-y-3 text-sm", className)}>
       <dl className="space-y-1.5">
@@ -42,11 +46,11 @@ export function PriceBreakdown({
         ))}
       </dl>
       <div className="flex items-baseline justify-between border-t pt-2 font-semibold">
-        <span>Total</span>
+        <span>{t.total}</span>
         <span className="text-base tabular-nums">{formatMoney(quote.totalMinor)}</span>
       </div>
       {quote.discountMinor > 0 && (
-        <p className="text-xs text-success">You save {formatMoney(quote.discountMinor)}</p>
+        <p className="text-xs text-success">{t.youSave(formatMoney(quote.discountMinor))}</p>
       )}
       {quote.conditions.length > 0 && (
         <ul className="space-y-1 text-xs text-muted-foreground">

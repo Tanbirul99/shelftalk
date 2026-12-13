@@ -196,7 +196,7 @@ sequenceDiagram
   L->>E: open iframe
   A-->>E: page with CSP frame-ancestors = allowed domains
   E->>A: POST /api/widget/chat {key, visitorId, conversationId?, text}
-  A-->>E: {reply, cards, quickReplies, conversationId}
+  A-->>E: {text, cards, quickReplies, language, conversationId, messageId}
 ```
 
 | Topic | Decision |
@@ -217,7 +217,7 @@ sequenceDiagram
 |---|---|
 | Cross-store data leak | §4 rules + isolation tests |
 | Prompt injection (customer or store content) | AI has no tools and no DB access; store content is passed inside a clearly marked DATA block as untrusted; validator blocks invented numbers; offers only from the DB |
-| XSS | Bot text rendered as plain text (+ bold/lists); links only to the store's product URLs |
+| XSS | Bot text rendered as plain text; links only to the store's product URLs |
 | Cost/abuse | Rate limits, message length limit, daily AI cap |
 | Secrets | `.env` only (git-ignored); `.env.example` with placeholders; AI key never sent to the browser |
 | Auth | Hashed passwords (Better Auth), HTTP-only cookies, login rate limit |

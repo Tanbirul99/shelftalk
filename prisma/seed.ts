@@ -57,7 +57,12 @@ async function upsertOwner(spec: StoreSpec, account: SeedAccount) {
       },
     });
 
-  const storeData = { name: spec.name, phone: spec.phone, whatsapp: spec.whatsapp };
+  const storeData = {
+    name: spec.name,
+    phone: spec.phone,
+    whatsapp: spec.whatsapp,
+    widgetSettings: spec.widgetSettings ?? {},
+  };
   const existing = await db.store.findUnique({ where: { ownerId: user.id } });
   if (existing) return db.store.update({ where: { id: existing.id }, data: storeData });
   return db.store.create({
@@ -72,7 +77,8 @@ async function upsertOwner(spec: StoreSpec, account: SeedAccount) {
 
 /** Replaces the store's content in one transaction (rows are validated by the builder). */
 async function seedContent(storeId: string, spec: StoreSpec) {
-  const content = buildSeedContent(spec, new Date());
+  const siteUrl = new URL(process.env.APP_URL || "http://localhost:3000").origin;
+  const content = buildSeedContent(spec, new Date(), spec.hasDemoSite ? siteUrl : undefined);
 
   await db.$transaction(
     async (tx) => {

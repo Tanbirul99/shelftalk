@@ -38,8 +38,11 @@ function dhakaDate(now: Date, daysFromToday: number): string {
   return toDhakaDateString(new Date(now.getTime() + daysFromToday * 86_400_000));
 }
 
-/** Validates every row with the same Zod schemas as the dashboard. Offer dates are relative to `now`. */
-export function buildSeedContent(spec: StoreSpec, now: Date): SeedContent {
+/**
+ * Validates every row with the same Zod schemas as the dashboard. Offer dates are relative to
+ * `now`. With `siteUrl`, products get pictures and links to the demo shop on that address.
+ */
+export function buildSeedContent(spec: StoreSpec, now: Date, siteUrl?: string): SeedContent {
   const p = spec.prefix;
   const categoryId = (key: string) => makeId(p, "cat", key);
   const productId = (key: string) => makeId(p, "prod", key);
@@ -54,8 +57,8 @@ export function buildSeedContent(spec: StoreSpec, now: Date): SeedContent {
       description: ps.description ?? null,
       ingredients: ps.ingredients ?? null,
       shelfLife: ps.shelfLife ?? null,
-      imageUrl: null,
-      productUrl: null,
+      imageUrl: siteUrl ? `${siteUrl}/demo-images/${ps.category}.svg` : null,
+      productUrl: siteUrl ? `${siteUrl}/demo#${productId(ps.key)}` : null,
       aliases: ps.aliases ?? [],
       tags: ps.tags ?? [],
       featured: ps.featured ?? false,

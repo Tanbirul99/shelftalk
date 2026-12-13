@@ -299,11 +299,13 @@ export async function deleteProduct(storeId: string, id: string) {
 
 /** Counts for the overview checklist. */
 export async function countStoreContent(storeId: string) {
-  const [products, zones, faqs, policies] = await Promise.all([
+  const [products, zones, faqs, policies, testChats, store] = await Promise.all([
     db.product.count({ where: { storeId } }),
     db.deliveryZone.count({ where: { storeId } }),
     db.knowledgeEntry.count({ where: { storeId, kind: "FAQ" } }),
     db.knowledgeEntry.count({ where: { storeId, kind: "POLICY" } }),
+    db.conversation.count({ where: { storeId, isTest: true } }),
+    db.store.findUniqueOrThrow({ where: { id: storeId }, select: { allowedDomains: true } }),
   ]);
-  return { products, zones, faqs, policies };
+  return { products, zones, faqs, policies, testChats, websites: store.allowedDomains.length };
 }
