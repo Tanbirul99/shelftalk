@@ -45,15 +45,15 @@
 `README.md` · `docs/` (these planning docs) · `docs/adr/` (decision records) · `docs/eval/` (eval reports) · `.env.example` (every variable commented) · `CHANGELOG.md` · `LICENSE`
 
 ## 6. Checklist before v1.0
-- [ ] README with GIF, demo link, credentials, verified quick start
+- [x] README with GIF, demo link, verified quick start (the demo needs no credentials)
 - [x] Screenshots and hero GIF (`scripts/screenshots.ts` retakes them)
 - [ ] 2-min video
 - [x] Eval table with real numbers
 - [x] ADRs for key decisions
-- [ ] `.env.example` complete; no secrets in git history
-- [ ] CI green; GitHub Release v1.0.0
+- [x] `.env.example` complete; no secrets in git history
+- [x] CI green; GitHub Release v1.0.0
 - [x] Known limitations + roadmap
-- [ ] No real brands; demo works on mobile
+- [x] No real brands; demo works at phone size (real phones not tested yet)
 
 ## 7. Interview talking points
 1. **Why not just RAG?** Prices/stock are structured, changing data, so code computes them; the AI only handles language.

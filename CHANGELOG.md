@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-13)
+
+First public release, with a [live demo](https://shelftalk-demo.vercel.app/demo).
 
 ### Added
 - **Conversations:** every customer chat with filters, search, the cards the customer saw, "Why?" for each answer, and "Mark resolved"

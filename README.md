@@ -5,6 +5,8 @@
 [![CI](https://github.com/Tanbirul99/shelftalk/actions/workflows/ci.yml/badge.svg)](https://github.com/Tanbirul99/shelftalk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
+**[Try the live demo](https://shelftalk-demo.vercel.app/demo)** · [Open the dashboard](https://shelftalk-demo.vercel.app/login) (one click, no account)
+
 ![A customer asks for honey, the price of three packs and delivery to Rangpur](docs/images/hero.gif)
 
 ShelfTalk answers questions like *"Do you have 1kg honey? How much for 3? Delivery to Rangpur?"* in English, Bangla and Banglish, from the store's real catalog, offers and delivery zones.
@@ -81,7 +83,7 @@ npm run dev                   # http://localhost:3000
 
 Create the database first, e.g. `psql -U postgres -c "CREATE DATABASE shelftalk;"`.
 
-Then open **`/demo`**, a fictional shop with the widget, and try:
+Then open **`/demo`** (or the [live demo](https://shelftalk-demo.vercel.app/demo)), a fictional shop with the widget, and try:
 
 - `Do you have honey?` then `3 packs of 500g mustard honey, how much?`
 - `3 ta 500g sorisha modhu koto?` · `রংপুরে ডেলিভারি চার্জ কত?`

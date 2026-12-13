@@ -59,16 +59,21 @@ You need a GitHub account with this repository, and free accounts at [Neon](http
 
 **1. Database (Neon).** Create a project: PostgreSQL 17 or newer, region *AWS Asia Pacific (Singapore)*. Under *Connect*, copy two connection strings: with *Connection pooling* on (for the app) and off (for step 2).
 
-**2. Tables and demo data, once, from your computer.** In PowerShell, in the project folder, with the string **without** pooling. `$env:` values last until you close the window; your `.env` stays as it is.
+**2. Tables and demo data, once, from your computer.** Create a file `.env.neon` in the project folder (Git ignores it) with the string **without** pooling:
 
-```powershell
-$env:DATABASE_URL = "paste the connection string here"
-$env:APP_URL = "https://YOUR-PROJECT.vercel.app"
-npm run db:deploy
-npm run db:seed
+```bash
+DATABASE_URL="paste the connection string here"
+APP_URL="https://YOUR-PROJECT.vercel.app"
 ```
 
-Close that window afterwards. The seed sees that the database isn't on your computer and gives the demo accounts random passwords.
+Then run these two commands. They use that file, so your local database isn't touched:
+
+```powershell
+node --env-file=.env.neon node_modules/prisma/build/index.js migrate deploy
+node --env-file=.env.neon node_modules/tsx/dist/cli.mjs prisma/seed.ts
+```
+
+Don't shorten them to `node --env-file=.env.neon --run db:deploy`: that form ignores the file and uses your local database. The seed sees that the database isn't on your computer and gives the demo accounts random passwords.
 
 **3. App (Vercel).** *Add New → Project*, import the repository, and choose the project name (it becomes `YOUR-PROJECT.vercel.app`). Before the first deployment, add these environment variables:
 
@@ -83,6 +88,8 @@ Close that window afterwards. The seed sees that the database isn't on your comp
 
 `vercel.json` runs the app in Singapore, next to the database.
 
+If the name is taken, Vercel adds a suffix to the address. Then change the address under *Settings → Domains*, or put the real one in both variables, redeploy and repeat the seed. With a wrong address, signing out and the product pictures in the chat don't work.
+
 **4. Check it.**
 - `/demo`: the chat answers "3 packs of 500g mustard honey, how much?" with ৳1,404
 - `/login`: one click opens the dashboard; saving something is refused
@@ -90,9 +97,9 @@ Close that window afterwards. The seed sees that the database isn't on your comp
 - The same on a phone
 
 **Good to know**
-- A new version is deployed on every push to `main`. After a push with a new migration, run `npm run db:deploy` as in step 2.
+- A new version is deployed on every push to `main`. After a push with a new migration, run the first command of step 2.
 - Changing an environment variable needs a new deployment (`DEMO_MODE` is also read while building).
-- Offers in the demo data have dates counted from the day of seeding. Repeat step 2 every few weeks to refresh them.
+- Offers in the demo data have dates counted from the day of seeding. Run the seed again every few weeks to refresh them.
 - To take the demo offline, delete or pause the project in Vercel.
 
 **A normal installation** (your own store, not a showcase) works the same way without `DEMO_MODE` and without the seed: open `/register`.

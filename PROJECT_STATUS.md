@@ -7,8 +7,9 @@
 | Item | Status |
 |---|---|
 | Plan | ✅ **v2 (portfolio edition) complete.** Lighter scope, laptop-friendly |
-| Code | ✅ Phases 1–5 on GitHub (v0.1.0 to v0.5.0). ✅ **Phase 6 code done and checked locally** on 2026-12-13: lint, format, typecheck, 295 tests, eval 66/66, production build, 9 browser tests, `npm audit` clean, quick start from a fresh copy |
-| Next action | Owner: create the Neon and Vercel accounts and deploy ([guide](docs/COST_AND_DEPLOYMENT.md#4-deploying-the-demo-step-by-step)) → live link in the README → v1.0.0 |
+| Code | ✅ **All 6 phases done, v1.0.0** (2026-12-13): 295 tests, eval 66/66, 9 browser tests, `npm audit` clean |
+| Live demo | ✅ [shelftalk-demo.vercel.app](https://shelftalk-demo.vercel.app/demo), on Vercel Hobby, Neon Free and Groq's free tier |
+| Next action | Owner: record the 2-minute video ([outline](docs/GITHUB_SHOWCASE.md#3-demo-strategy)) and try the demo on a real phone |
 
 ## Dev machine (checked 2026-12-12)
 12 GB RAM · Intel i5-8265U (4 cores) · Intel UHD 620 (no dedicated GPU) · Node 24 · npm 11 · Git · **PostgreSQL 18 running natively**. No Docker, no Ollama, no pnpm, and none are needed.
@@ -21,7 +22,7 @@
 | 3 | Answer engine without AI + Playground + eval | ✅ Done | v0.3.0 |
 | 4 | AI layer (Groq, validator, memory) | ✅ Done | v0.4.0 |
 | 5 | Embeddable chat widget + `/demo` storefront | ✅ Done | v0.5.0 |
-| 6 | Conversations, analytics, deploy & showcase | 🚧 Code done, deployment open | v1.0.0 |
+| 6 | Conversations, analytics, deploy & showcase | ✅ Done | v1.0.0 |
 
 Estimate: **≈ 10–11 weeks part-time** (~20 h/week) or **≈ 5–6 weeks full-time**.
 
@@ -58,6 +59,7 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 | 2026-12-12 | Phase 4 built: AI adapter, AI understanding and writing, grounding validator, daily AI cap, Playground AI switch, 59 held-out eval cases |
 | 2026-12-13 | Phase 5 built: widget loader, chat page, public widget API, allowed websites, rate limits, settings page with live preview, `/demo` shop, browser tests |
 | 2026-12-13 | Phase 6 built: conversations, analytics, overview, editable settings, read-only demo mode, demo conversations, README, decision records |
+| 2026-12-13 | Deployed to Vercel and Neon; v1.0.0 |
 
 ## Phase 1 notes
 - **Session reads under Cache Components:** `src/server/dal.ts` wraps the session + store lookup in `'use cache: private'` (browser-only cache, never on the server), as the bundled Next.js guide recommends. Without it, Next's instant-navigation validation flagged the DB lookup on every dashboard page. Server Actions use the uncached `requireUserForAction()`.
@@ -117,4 +119,7 @@ Website widget only (no Messenger/WhatsApp) · catalog managed in ShelfTalk (no 
 - **Charts** are plain SVG and HTML (no chart library), with a table view and arrow-key reading.
 - **Contrast:** green, yellow, red and grey small text got darker, because they sit on tinted badges.
 - **Pictures:** `scripts/screenshots.ts` retakes all README pictures and the GIF from a running demo.
-- **Not checked yet:** the real deployment (Vercel, Neon), real phones, Safari and Firefox.
+- **Deployment checked on 2026-12-13:** chat with AI (English and Bangla), product pictures, refused 90% discount, one-click dashboard, analytics numbers, blocked saving, sign-out, registration closed; at desktop and phone size, without console errors.
+- **The address matters:** Vercel first gave the project another address than the one in `APP_URL` and `BETTER_AUTH_URL`, which broke signing out and the product pictures. The domain was changed to match.
+- **Upkeep:** offers in the demo data have dates counted from the day of seeding; run the seed on Neon again every few weeks ([guide](docs/COST_AND_DEPLOYMENT.md#4-deploying-the-demo-step-by-step)).
+- **Not checked yet:** real phones, Safari and Firefox.

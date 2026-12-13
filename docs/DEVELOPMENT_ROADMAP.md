@@ -166,11 +166,11 @@ flowchart LR
 8. Quick security pass (checklist in TECHNICAL_ARCHITECTURE.md §7) + `npm audit`.
 
 **Done when**
-- [ ] Live demo URL works (dashboard demo login + `/demo` widget) on desktop and mobile
+- [x] Live demo URL works (dashboard demo login + `/demo` widget) on desktop and mobile size: https://shelftalk-demo.vercel.app
 - [x] Analytics numbers match the seeded data
 - [x] When the AI cap is reached, the demo keeps working in rule-based mode
 - [x] README quick start verified from a fresh copy with an empty database
-- [ ] GitHub Release v1.0.0
+- [x] GitHub Release v1.0.0
 
 **Commit:** `release: v1.0.0` · tag `v1.0.0`
 
