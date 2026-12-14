@@ -17,7 +17,7 @@ ShelfTalk answers questions like *"Do you have 1kg honey? How much for 3? Delive
 
 Generic AI chatbots generate answers from text, so they can quote the wrong size, a stale price or a discount that doesn't exist. In a shop, that is a promise to a customer. ShelfTalk treats prices and stock as structured data instead.
 
-## Features
+## Top Features
 
 - **Exact answers:** stock, prices, bulk and combo offers, totals, delivery charge for all 64 districts
 - **Remembers the conversation:** "Do you have honey?" → "What about the 1kg?" → "3 packs?"
